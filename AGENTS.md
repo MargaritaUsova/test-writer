@@ -6,7 +6,7 @@ Track specs and tickets as local Markdown under `.scratch/`. When creating or fe
 
 ### Triage labels
 
-When triaging an issue, use the five default labels defined in `docs/agents/triage-labels.md`.
+When triaging an issue or completing a spec, update its status according to `docs/agents/triage-labels.md`.
 
 ### Domain docs
 
