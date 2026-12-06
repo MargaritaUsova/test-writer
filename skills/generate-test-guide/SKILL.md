@@ -1,27 +1,26 @@
 ---
 name: generate-test-guide
-description: Используй, когда нужно создать TESTS.md или описать, как в проекте принято писать тесты. Для каждого модуля с тестами создаёт руководство со ссылками на примеры. Если тестов ещё нет, предлагает стартовые правила в корневом TESTS.md.
+description: Creates TESTS.md when someone wants to document how a project writes tests. For each module with tests, it describes local conventions and links to examples. For a project without tests, it suggests starter conventions in a root TESTS.md.
 ---
 
-# Генерация правил тестирования модулей
+# Document a module's testing conventions
 
-1. От корня репозитория сопоставь тестовые файлы с модулями по конфигурации сборки, таргетам или наборам тестов. Учти вложенные модули и тесты, расположенные отдельно от исходников. Каталоги зависимостей и результаты сборки исключи. Если принадлежность тестов неоднозначна, перечисли спорные пути в результате.
-   Если в репозитории нет собственных тестов, перейди к разделу «Проект без тестов».
-2. Обработай каждый найденный модуль с тестами. Если в корне модуля уже есть `TESTS.md`, пропусти его целиком, даже если документ пустой или выглядит устаревшим.
-3. Для остальных модулей изучи тесты и конфигурацию каждого набора. Опиши, куда добавлять тест, в какой таргет или набор он входит, какой фреймворк используется и как именуют тесты. Покажи, как передают зависимости и какие тестовые двойники применяют, если это видно в примерах. Особенности архитектуры и ожидания асинхронных результатов включай там, где они влияют на написание теста.
-4. Создай в корне каждого такого модуля свой `TESTS.md`. Сгруппируй правила по решениям, которые предстоит принять автору нового теста. Общую практику опиши один раз. Для примеров дай ссылки без пересказа отдельных тестовых сценариев. Каждую описанную практику подкрепи относительной Markdown-ссылкой на характерный тест и проверь путь от документа. Если подходы различаются, укажи, в каких компонентах или наборах встречается каждый. Для обязательного правила приведи основание в конфигурации или инструкциях проекта.
-5. Перечисли созданные документы и модули, пропущенные из-за существующего `TESTS.md`.
+1. Starting at the repository root, use build configuration, targets, and test suites to match test files to modules. Include nested modules and tests stored separately from source files. Exclude dependencies and build output. Report any paths whose ownership is unclear. If the repository has no tests of its own, follow “Projects without tests” below.
+2. Visit every module that has tests. If the module root already contains a `TESTS.md`, skip it, even if the file is empty or appears outdated.
+3. Read the tests and configuration for each suite in the module. Identify where new tests belong, which target or suite runs them, which framework they use, and how they are named. Describe dependency injection and test doubles where examples establish a practice. Include architecture and asynchronous behavior only where they affect how to write a test.
+4. Write `TESTS.md` in the module root. Organize it around decisions the author of a new test must make. State each shared convention once. Support each observed practice with a relative Markdown link to a representative test and verify the link from the document. When approaches differ, identify which components or suites use each approach. Cite configuration or project instructions for any mandatory rule.
+5. List the guides you created and the modules you skipped because a guide already existed.
 
-## Проект без тестов
+## Projects without tests
 
-Создай один `TESTS.md` в корне репозитория. Если он уже существует, пропусти его и сообщи об этом.
+Create one `TESTS.md` at the repository root. If it already exists, skip it and report that.
 
-Озаглавь документ «Стартовые правила написания тестов». По инструкциям проекта и конфигурации сборки определи, где разместить первый юнит-тест и чем его запускать. Для уже настроенного набора укажи его каталог, таргет и фреймворк со ссылкой на конфигурацию. Если настройки ещё нет, предложи подходящие для обнаруженного стека каталог и фреймворк как рекомендацию. При неизвестном стеке ограничься общими правилами.
+Use the heading “Стартовые правила написания тестов”. Read the project instructions and build configuration to determine where the first unit test belongs and how to run it. If a suite is configured, cite its configuration when naming the directory, target, and framework. If there is no configuration, label your proposed directory and framework as recommendations for the detected stack. If the stack is unknown, give general guidance only.
 
-Предложи короткий стиль по умолчанию с учётом явных соглашений проекта:
+Adapt these starter conventions to the project's explicit rules:
 
-- Проверяй один наблюдаемый сценарий на тест. В имени указывай действие, условие и ожидаемый результат.
-- Разделяй подготовку данных, вызов и проверку результата (Arrange–Act–Assert).
-- Для внешних зависимостей используй управляемые подмены. Асинхронный результат дожидайся через механизм фреймворка без фиксированных задержек.
+- Check one observable scenario per test. Name the action, condition, and expected result.
+- Separate setup, action, and verification (Arrange–Act–Assert).
+- Use controllable test doubles for external dependencies. Await asynchronous results using the framework's waiting mechanism instead of fixed delays.
 
-Результат этого режима — только руководство. Ссылки на тестовые примеры появятся, когда в проекте будут реальные тесты и разработчик дополнит документ.
+Produce only the guide. Links to examples can be added once the project has tests.
