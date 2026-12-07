@@ -1,6 +1,6 @@
 ---
 name: write-tests
-description: Adds missing unit tests for local Git changes. Uses the latest commit when the working tree is clean.
+description: Adds missing unit tests for Git changes and offers Pixo-based UI tests for changed user-visible behavior. Uses the latest commit when the working tree is clean.
 ---
 
 # Write tests for local changes
@@ -16,10 +16,19 @@ The request can name a module or scenario to focus on. For example:
 
 Before creating files, run `git status --short --untracked-files=all`.
 
-- With local changes, read the staged and unstaged diffs and inspect relevant untracked files.
-- With a clean working tree, inspect the latest commit with `git show HEAD`.
+- If the developer supplies a PR base, compare the merge base of that ref and HEAD with the working tree, including relevant untracked files.
+- Otherwise, with local changes, read the staged and unstaged diffs and inspect relevant untracked files.
+- Otherwise, with a clean working tree, inspect the latest commit with `git show HEAD`.
 
 Limit the review to the module or scenario the user requested, if any.
+
+Keep the selected paths, hunks and outcomes as the scope for both kinds of tests, even after generating files.
+
+## Decide whether to include UI tests
+
+Identify user-visible changes, including changes driven by logic outside view files. If there are none, or the developer asked for unit tests only, proceed with unit tests. If the developer explicitly requested UI tests, use that as confirmation. Otherwise name the changed interaction or state and ask once, for example “Добавить UI-тест на новый результат оформления заказа? Если да, пришли ссылку на соответствующий макет Pixo.” A design link alone does not confirm UI testing.
+
+Continue the unit workflow independently unless the developer requested UI tests only. Read [UI test instructions](ui-tests.md) and start UI work only after confirmation. A refusal or an unanswered prompt leaves UI tests skipped. Apply the remaining sections to unit tests and include both workflows' results in the final report.
 
 ## Check how the module runs tests
 
