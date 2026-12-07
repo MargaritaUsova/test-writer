@@ -4,10 +4,10 @@
   classes = {};
   objectVersion = 56;
   objects = {
-    000000000000000000000001 = {isa = PBXProject; buildConfigurationList = 00000000000000000000000A; compatibilityVersion = "Xcode 14.0"; developmentRegion = ru; knownRegions = (ru, en, Base); mainGroup = 000000000000000000000002; productRefGroup = 000000000000000000000004; projectDirPath = ""; projectRoot = ""; targets = (000000000000000000000005,);};
-    000000000000000000000002 = {isa = PBXGroup; children = (000000000000000000000003,000000000000000000000004,); sourceTree = "<group>";};
+    000000000000000000000001 = {isa = PBXProject; buildConfigurationList = 00000000000000000000000A; compatibilityVersion = "Xcode 14.0"; developmentRegion = ru; knownRegions = (ru, en, Base); mainGroup = 000000000000000000000002; productRefGroup = 000000000000000000000004; projectDirPath = ""; projectRoot = ""; targets = (000000000000000000000005,000000000000000000000021,);};
+    000000000000000000000002 = {isa = PBXGroup; children = (000000000000000000000003,000000000000000000000022,000000000000000000000004,); sourceTree = "<group>";};
     000000000000000000000003 = {isa = PBXGroup; children = (000000000000000000000014,000000000000000000000015,000000000000000000000016,); path = CoffeeRun; sourceTree = "<group>";};
-    000000000000000000000004 = {isa = PBXGroup; children = (000000000000000000000006,); name = Products; sourceTree = "<group>";};
+    000000000000000000000004 = {isa = PBXGroup; children = (000000000000000000000006,000000000000000000000023,); name = Products; sourceTree = "<group>";};
     000000000000000000000005 = {isa = PBXNativeTarget; buildConfigurationList = 00000000000000000000000B; buildPhases = (000000000000000000000007,000000000000000000000008,000000000000000000000009,); buildRules = (); dependencies = (); name = CoffeeRun; productName = CoffeeRun; productReference = 000000000000000000000006; productType = "com.apple.product-type.application";};
     000000000000000000000006 = {isa = PBXFileReference; explicitFileType = wrapper.application; path = CoffeeRun.app; sourceTree = BUILT_PRODUCTS_DIR;};
     000000000000000000000007 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (00000000000000000000001E,00000000000000000000001F,000000000000000000000020,); runOnlyForDeploymentPostprocessing = 0;};
@@ -25,6 +25,17 @@
     00000000000000000000001F = {isa = PBXBuildFile; fileRef = 000000000000000000000015;};
     000000000000000000000016 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckoutView.swift; sourceTree = "<group>";};
     000000000000000000000020 = {isa = PBXBuildFile; fileRef = 000000000000000000000016;};
+    000000000000000000000021 = {isa = PBXNativeTarget; buildConfigurationList = 000000000000000000000027; buildPhases = (000000000000000000000026,); buildRules = (); dependencies = (00000000000000000000002A,); name = CoffeeRunUITests; productName = CoffeeRunUITests; productReference = 000000000000000000000023; productType = "com.apple.product-type.bundle.ui-testing";};
+    000000000000000000000022 = {isa = PBXGroup; children = (000000000000000000000024,); path = CoffeeRunUITests; sourceTree = "<group>";};
+    000000000000000000000023 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = CoffeeRunUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR;};
+    000000000000000000000024 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckoutUITests.swift; sourceTree = "<group>";};
+    000000000000000000000025 = {isa = PBXBuildFile; fileRef = 000000000000000000000024;};
+    000000000000000000000026 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000025,); runOnlyForDeploymentPostprocessing = 0;};
+    000000000000000000000027 = {isa = XCConfigurationList; buildConfigurations = (000000000000000000000028,000000000000000000000029,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
+    000000000000000000000028 = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; IPHONEOS_DEPLOYMENT_TARGET = 17.0; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = local.coffeerun.hackathon.uitests; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = "1,2"; TEST_TARGET_NAME = CoffeeRun;}; name = Debug;};
+    000000000000000000000029 = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; IPHONEOS_DEPLOYMENT_TARGET = 17.0; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = local.coffeerun.hackathon.uitests; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = "1,2"; TEST_TARGET_NAME = CoffeeRun;}; name = Release;};
+    00000000000000000000002A = {isa = PBXTargetDependency; target = 000000000000000000000005; targetProxy = 00000000000000000000002B;};
+    00000000000000000000002B = {isa = PBXContainerItemProxy; containerPortal = 000000000000000000000001; proxyType = 1; remoteGlobalIDString = 000000000000000000000005; remoteInfo = CoffeeRun;};
   };
   rootObject = 000000000000000000000001;
 }
