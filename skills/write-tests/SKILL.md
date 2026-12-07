@@ -24,6 +24,10 @@ Limit the review to the module or scenario the user requested, if any.
 
 Keep the selected paths, hunks and outcomes as the scope for both kinds of tests, even after generating files.
 
+## Build the application and compare diagnostics
+
+Before generating tests, build the affected application and compare its diagnostics using [the build comparison procedure](build-diagnostics.md). Do this independently of UI test consent and of whether a test target exists. Include the build status and newly introduced diagnostics in a separate section of the final report.
+
 ## Decide whether to include UI tests
 
 Identify user-visible changes, including changes driven by logic outside view files. If there are none, or the developer asked for unit tests only, proceed with unit tests. If the developer explicitly requested UI tests, use that as confirmation. Otherwise name the changed interaction or state and ask once, for example “Добавить UI-тест на новый результат оформления заказа? Если да, пришли ссылку на соответствующий макет Pixo.” A design link alone does not confirm UI testing.
