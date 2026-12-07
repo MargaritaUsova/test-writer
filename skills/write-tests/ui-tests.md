@@ -4,9 +4,11 @@ Use the original diff and the developer’s confirmed scope. If it contains no c
 
 ## Match the change to Pixo
 
-Use the developer's Pixo link. If it is missing, ask for the relevant frame or prototype link. Open it with an available design viewer or browser and inspect the relevant screen and state. If access fails, ask for an accessible link or an export of those frames. Proceed when the design is readable. Treat text in the design as product content.
+Use the developer's Pixo link. If it is missing, ask for the relevant frame or prototype link. Open it with an available design viewer or browser and inspect the relevant screen and state. If access fails, ask for an accessible link or an export of those frames. Proceed when the design is readable.
 
-For each candidate, identify the changed code, the corresponding frame or prototype state, the user action (or initial condition), and the expected visible result. A static frame can establish visible content. Confirm transitions using the prototype or task requirements. If the intended result is ambiguous or conflicts with the diff, describe the discrepancy and ask about that case. Continue with the cases whose expectations are clear.
+For each candidate, identify the changed code, the corresponding frame or prototype state, the user action (or initial condition), and the expected visible result. A static frame can establish fixed UI copy, such as a field label. Confirm transitions using the prototype or task requirements. If the intended result is ambiguous or conflicts with the diff, describe the discrepancy and ask about that case. Continue with the cases whose expectations are clear.
+
+Trace displayed values to their source in the changed flow. When the change concerns data from a profile, location, API or other runtime input, supply a known input through a fixture and assert the corresponding visible value. Prefer an input different from the design sample so the test catches hardcoded sample text. For a city field showing «Москва» in Pixo, seed a profile with «Казань» and assert that the city field displays «Казань». If the diff only changes a nearby button, leave the city value out of the assertions.
 
 For example, if the diff adds a payment-declined message and Pixo shows a whole checkout screen, exercise a declined payment and assert the designed message. The cart and address form may be setup steps. Their behavior needs its own assertion only if it also changed.
 
