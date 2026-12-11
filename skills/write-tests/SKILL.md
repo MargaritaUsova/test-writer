@@ -7,10 +7,11 @@ description: Adds missing unit tests for Git changes and offers Pixo-based UI te
 
 ## Optional input
 
-The request can name a module or scenario to focus on. For example:
+The request can name a module or scenario to focus on, or ask to run an optional baseline diagnostics comparison (`--check-diagnostics` / `check-build-diagnostics`). For example:
 
 - “Use write-tests to cover my changes.”
 - “Use write-tests for the checkout module only. Focus on the free delivery threshold after discounts.”
+- “Use write-tests with check-build-diagnostics against origin/main.”
 
 ## Select the changes
 
@@ -24,9 +25,13 @@ Limit the review to the module or scenario the user requested, if any.
 
 Keep the selected paths, hunks and outcomes as the scope for both kinds of tests, even after generating files.
 
-## Build the application and compare diagnostics
+## Build the current application
 
-Before generating tests, build the affected application and compare its diagnostics using [the build comparison procedure](build-diagnostics.md). Do this independently of UI test consent and of whether a test target exists. Include the build status and newly introduced diagnostics in a separate section of the final report.
+Before generating tests, run the project's normal incremental build on the affected application or module in the current working copy (independently of UI test consent and of whether a test target exists). This catches missing imports, unresolved symbols, and compilation errors immediately without rebuilding a baseline checkout.
+
+Include the build status and any compile errors or blocking diagnostics in a separate section of the final report. If the current build fails, report the failure; continue independent test generation only where compilation allows, or stop if the failure blocks test execution.
+
+Do not run a full isolated baseline build by default. Run [check-build-diagnostics](../check-build-diagnostics/SKILL.md) only if the developer explicitly asks for baseline warning/diagnostic comparison (for example `--check-diagnostics` or requesting new warnings vs. base). If the current build fails and it is unclear whether the error was introduced by the diff or already existed on the baseline, note that `check-build-diagnostics` can verify the baseline.
 
 ## Decide whether to include UI tests
 
