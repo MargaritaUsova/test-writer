@@ -1,6 +1,6 @@
 ---
 name: write-tests
-description: Adds missing unit tests for Git changes and offers Pixo-based UI tests for changed user-visible behavior. Uses the latest commit when the working tree is clean.
+description: Adds and updates unit tests for Git changes and offers Pixo-based UI tests for changed user-visible behavior. Uses the latest commit when the working tree is clean.
 ---
 
 # Write tests for local changes
@@ -45,11 +45,13 @@ Read the module's test configuration, nearby tests, and documented test command.
 
 Try the command on one known passing test file or case. Confirm that the runner selected it and that it passed. Use the same command pattern for new tests. If the runner only supports suites, choose the smallest applicable suite.
 
-## Add missing cases
+## Add and update test cases
 
 1. List the observable outcomes affected by the change, following the behavior across files if needed. Include boundaries and error paths that affect the result.
-2. Match each outcome to an existing assertion. Prioritize gaps by their impact on the user, such as charging for a failed payment. Record unclear expectations and continue with the known cases.
-3. Add missing cases in priority order, using new test files. Follow the module's framework, naming conventions, and dependency setup. Preserve existing tests and user edits.
+2. Match each outcome to existing tests and assertions. Prioritize gaps by their impact on the user, such as charging for a failed payment.
+   - If the diff changes existing logic and an existing test asserts the old behavior, update that existing test (or remove obsolete assertions) to match the new behavior when the intended behavior is clear from the diff, requirements, or design. Only skip and flag the conflict if the change looks like an accidental regression or the expected behavior is genuinely ambiguous.
+   - Preserve existing tests for unchanged behavior and respect the developer's uncommitted edits.
+3. Add missing cases in priority order into the **existing test file** for the affected component or feature. Create a new test file only when no test file exists for that component/feature yet (or when the module's conventions in `TESTS.md` / existing suite require separate files). Follow the module's framework, naming conventions, and dependency setup.
 
 ## Verify the result
 
@@ -57,4 +59,4 @@ Run the new tests. Go back to the original diff and identify the assertion that 
 
 If a known outcome still lacks a check, add it, rerun the affected tests, and repeat the review. Record any case you cannot exercise and why.
 
-Run the project suite if available and compare failures with the initial run. Report new test files, outcomes covered or skipped, commands, and results. If you could not run the tests, explain why.
+Run the project suite if available and compare failures with the initial run. Report created and updated test files, updated or removed assertions, outcomes covered or skipped, commands, and results. If you could not run the tests, explain why.
