@@ -4,9 +4,17 @@ Use the original diff and the developer’s confirmed scope. If it contains no c
 
 ## Match the change to Pixo
 
-Use the developer's Pixo link. If it is missing, ask for the relevant frame or prototype link. Open it with an available design viewer or browser and inspect the relevant screen and state. If access fails, ask for an accessible link or an export of those frames. Proceed when the design is readable.
+Use the developer's Pixo link (or a direct frame/section link referenced in the Confluence spec or task, if available). If no link is available, ask for the relevant frame or prototype link.
 
-For each candidate, identify the changed code, the corresponding frame or prototype state, the user action (or initial condition), and the expected visible result. A static frame can establish fixed UI copy, such as a field label. Confirm transitions using the prototype or task requirements. If the intended result is ambiguous or conflicts with the diff, describe the discrepancy and ask about that case. Continue with the cases whose expectations are clear.
+1. **Fetch the design via Pixo MCP first (avoid dumping huge files):** Check whether a Pixo MCP server/tool is available in the current session and extract the file, frame, or node identifiers from the URL.
+   - **If the URL points to a specific frame, section, or prototype node:** fetch only that subtree, its state variants, and directly linked prototype target frames.
+   - **If the URL points to a large multi-screen file:** use a **shallow-first** search rather than loading the entire node tree. First list top-level pages, sections, and frame names (or use the MCP server's search tool). Match candidates using anchors from the diff and Confluence spec (screen/module names, changed UI copy/labels, error states, and component names). Fetch full layer trees and previews only for the matched 1–3 frames and their prototype transitions. If multiple candidate versions/sections look plausible (e.g., `Checkout_v1` vs `Checkout_v2`) or no frame matches, do not guess—ask once with the candidate names or request a direct frame link.
+2. **Fallback if MCP is unavailable or fails:** Try an available browser or design-viewer tool only if no Pixo MCP tool is configured or accessible. If both fail (for example due to missing MCP setup, auth, or permissions), report the concrete blocker and ask the developer to connect/authorize Pixo MCP or provide exported frame images/specs. Proceed once the design is readable.
+3. **Treat Pixo as the source of truth:** For each candidate, map the changed code in the diff to the corresponding frame or prototype state, user action (or initial condition), and expected visible result.
+   - Restrict test scope to screens, elements, and states affected by the diff—do not generate tests for unrelated screens in the design file.
+   - Extract exact UI copy (labels, placeholders, buttons, error messages), visibility rules, and relative layout/hierarchy from the Pixo nodes.
+   - Confirm interactive transitions from the prototype or task requirements.
+   - If the diff conflicts with the Pixo design (wrong copy, missing element, wrong state), do not adjust the expectation to match the code: write the assertion against Pixo, run the test, and report the failure as a UI discrepancy. Ask the developer only when the Pixo design itself is ambiguous or incomplete for the changed case.
 
 Trace displayed values to their source in the changed flow. When the change concerns data from a profile, location, API or other runtime input, supply a known input through a fixture and assert the corresponding visible value. Prefer an input different from the design sample so the test catches hardcoded sample text. For a city field showing «Москва» in Pixo, seed a profile with «Казань» and assert that the city field displays «Казань». If the diff only changes a nearby button, leave the city value out of the assertions.
 
