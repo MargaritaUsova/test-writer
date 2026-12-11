@@ -55,7 +55,7 @@ Try the command on one known passing test file or case. Confirm that the runner 
 2. Match each outcome to existing tests and assertions. Prioritize gaps by their impact on the user, such as charging for a failed payment.
    - If the diff changes existing logic and an existing test asserts the old behavior, update that existing test (or remove obsolete assertions) to match the new behavior when the intended behavior is clear from the diff, requirements, or design. Only skip and flag the conflict if the change looks like an accidental regression or the expected behavior is genuinely ambiguous.
    - Preserve existing tests for unchanged behavior and respect the developer's uncommitted edits.
-3. Add missing cases in priority order into the **existing test file** for the affected component or feature. Create a new test file only when no test file exists for that component/feature yet (or when `TESTS.md` / the existing suite requires separate files). Follow the conventions documented in `TESTS.md` (when accurate) and the module's framework, naming conventions, and dependency setup.
+3. Add missing cases in priority order into the **existing test file** for the affected component or feature. Create a new test file only when no test file exists for that component/feature yet (or when `TESTS.md` / the existing suite requires separate files). Follow the conventions documented in `TESTS.md` (when accurate) and the module's framework, naming conventions, and dependency setup. For iOS/Xcode projects, whenever you create a new `.swift` test file (or need a missing test target), follow [the Xcode registration procedure](ios-xcodeproj.md) so the file is compiled into the target before running tests.
 
 ## Verify the result
 
