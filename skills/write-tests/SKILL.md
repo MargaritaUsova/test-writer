@@ -41,9 +41,13 @@ Continue the unit workflow independently unless the developer requested UI tests
 
 ## Check how the module runs tests
 
-Read the module's test configuration, nearby tests, and documented test command. Run the existing suite if available. Record any failures before adding tests.
+First, look for `TESTS.md` in the affected module root (falling back to the repository root if no module-level `TESTS.md` exists). Use `TESTS.md` as the primary guide for test location, target or suite, framework, naming conventions, dependency injection / test doubles, asynchronous waiting, and the documented test command.
 
-Try the command on one known passing test file or case. Confirm that the runner selected it and that it passed. Use the same command pattern for new tests. If the runner only supports suites, choose the smallest applicable suite.
+Read the module's test configuration and inspect nearby tests (or the component's existing test file) as needed to confirm concrete patterns and locate where new or updated assertions belong. If `TESTS.md` conflicts with the actual configuration or existing tests (for example, after a framework or target change), follow the actual configuration and tests, note the mismatch in the final report, and recommend refreshing `TESTS.md` with [generate-test-guide](../generate-test-guide/SKILL.md) (`--refresh`). If no `TESTS.md` exists, infer conventions from the configuration and nearby tests.
+
+Run the existing suite if available. Record any failures before adding or updating tests.
+
+Try the command on one known passing test file or case. Confirm that the runner selected it and that it passed. Use the same command pattern for new and updated tests. If the runner only supports suites, choose the smallest applicable suite.
 
 ## Add and update test cases
 
@@ -51,7 +55,7 @@ Try the command on one known passing test file or case. Confirm that the runner 
 2. Match each outcome to existing tests and assertions. Prioritize gaps by their impact on the user, such as charging for a failed payment.
    - If the diff changes existing logic and an existing test asserts the old behavior, update that existing test (or remove obsolete assertions) to match the new behavior when the intended behavior is clear from the diff, requirements, or design. Only skip and flag the conflict if the change looks like an accidental regression or the expected behavior is genuinely ambiguous.
    - Preserve existing tests for unchanged behavior and respect the developer's uncommitted edits.
-3. Add missing cases in priority order into the **existing test file** for the affected component or feature. Create a new test file only when no test file exists for that component/feature yet (or when the module's conventions in `TESTS.md` / existing suite require separate files). Follow the module's framework, naming conventions, and dependency setup.
+3. Add missing cases in priority order into the **existing test file** for the affected component or feature. Create a new test file only when no test file exists for that component/feature yet (or when `TESTS.md` / the existing suite requires separate files). Follow the conventions documented in `TESTS.md` (when accurate) and the module's framework, naming conventions, and dependency setup.
 
 ## Verify the result
 
