@@ -29,9 +29,9 @@ Keep the selected paths, hunks and outcomes as the scope for both kinds of tests
 
 For each affected module, look for a non-blank `TESTS.md` in the module root, then in the repository root. If either applies, use it and continue. A component without tests can still have an applicable guide.
 
-If neither location provides rules, ask once for the affected modules: “Для этих изменений нет правил в TESTS.md. Как написать тесты?” Use the client's native multiple-choice tool when available; otherwise offer the same numbered choices in chat. Wait for the user's selection before making changes.
+If neither location provides rules, ask once for the affected modules: “Для этих изменений нет правил в TESTS.md. Как написать тесты?” Use the client's native multiple-choice tool when available; otherwise offer the same numbered choices in chat. Present only this question, then pause the workflow until the user actually chooses. If the tool returns while the answer is pending, yield to the user. An unanswered, preselected, or dismissed prompt leaves the workflow paused. Do not start another skill, run the build, or ask about frameworks or UI tests while waiting.
 
-1. **Сначала создать TESTS.md** — run [init-test-guide](../init-test-guide/SKILL.md) for the affected modules, read the resulting guide, then resume writing tests for the originally selected changes.
+1. **Сначала создать TESTS.md** — run [init-test-guide](../init-test-guide/SKILL.md) for the affected modules, let it finish, including any necessary framework choice, then read the resulting guide and resume this workflow for the originally selected changes.
 2. **Сразу написать тесты** — continue directly using the project's build configuration and nearby tests. Skip guide creation.
 
 ## Build the current application
