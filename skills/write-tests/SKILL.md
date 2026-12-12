@@ -25,6 +25,15 @@ Limit the review to the module or scenario the user requested, if any.
 
 Keep the selected paths, hunks and outcomes as the scope for both kinds of tests, even after generating files.
 
+## Choose how to proceed without a test guide
+
+For each affected module, look for a non-blank `TESTS.md` in the module root, then in the repository root. If either applies, use it and continue. A component without tests can still have an applicable guide.
+
+If neither location provides rules, ask once for the affected modules: “Для этих изменений нет правил в TESTS.md. Как написать тесты?” Use the client's native multiple-choice tool when available; otherwise offer the same numbered choices in chat. Wait for the user's selection before making changes.
+
+1. **Сначала создать TESTS.md** — run [init-test-guide](../init-test-guide/SKILL.md) for the affected modules, read the resulting guide, then resume writing tests for the originally selected changes.
+2. **Сразу написать тесты** — continue directly using the project's build configuration and nearby tests. Skip guide creation.
+
 ## Build the current application
 
 Before generating tests, run the project's normal incremental build on the affected application or module in the current working copy (independently of UI test consent and of whether a test target exists). This catches missing imports, unresolved symbols, and compilation errors immediately without rebuilding a baseline checkout.
@@ -41,13 +50,13 @@ Continue the unit workflow independently unless the developer requested UI tests
 
 ## Check how the module runs tests
 
-First, look for `TESTS.md` in the affected module root (falling back to the repository root if no module-level `TESTS.md` exists). Use `TESTS.md` as the primary guide for test location, target or suite, framework, naming conventions, dependency injection / test doubles, asynchronous waiting, and the documented test command.
+When a guide is available, use it as the primary guide for test location, target or suite, framework, naming conventions, dependency injection / test doubles, asynchronous waiting, and the documented test command.
 
-Read the module's test configuration and inspect nearby tests (or the component's existing test file) as needed to confirm concrete patterns and locate where new or updated assertions belong. If `TESTS.md` conflicts with the actual configuration or existing tests (for example, after a framework or target change), follow the actual configuration and tests, note the mismatch in the final report, and recommend refreshing `TESTS.md` with [generate-test-guide](../generate-test-guide/SKILL.md) (`--refresh`). If no `TESTS.md` exists, infer conventions from the configuration and nearby tests.
+Read the module's test configuration and inspect nearby tests (or the component's existing test file) as needed to confirm concrete patterns and locate where new or updated assertions belong. If `TESTS.md` conflicts with the actual configuration or existing tests (for example, after a framework or target change), follow the actual configuration and tests, note the mismatch in the final report, and recommend refreshing `TESTS.md` with [init-test-guide](../init-test-guide/SKILL.md) and choosing **Update**.
 
 Run the existing suite if available. Record any failures before adding or updating tests.
 
-Try the command on one known passing test file or case. Confirm that the runner selected it and that it passed. Use the same command pattern for new and updated tests. If the runner only supports suites, choose the smallest applicable suite.
+If a known passing test exists, try the command on that file or case. Confirm that the runner selected it and that it passed. Use the same command pattern for new and updated tests. If the runner only supports suites, choose the smallest applicable suite.
 
 ## Add and update test cases
 
