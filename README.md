@@ -12,18 +12,7 @@ test-writer — набор навыков для подготовки тесто
 
 ## Установка
 
-Из корня проекта, в котором хотите попробовать навыки, выполните команды ниже. Понадобятся Git, Make и tar. Укажите в `install_dir` каталог, из которого ваш агент загружает навыки проекта. Ниже для примера указан `.agents/skills`. При повторной установке архив перезапишет одноимённые файлы навыков.
-
-```sh
-install_dir=.agents/skills
-skills_dir=$(mktemp -d)
-git clone --depth 1 https://github.com/MargaritaUsova/test-writer.git "$skills_dir/test-writer"
-make -C "$skills_dir/test-writer" package
-mkdir -p "$install_dir"
-tar -xzf "$skills_dir/test-writer/build/test-writer-skills.tar.gz" -C "$install_dir"
-```
-
-Команда `make package` собирает архив из каталога `skills/`. Этот архив можно передать коллеге.
+Скопируйте нужные папки из [skills/](skills/) целиком в каталог навыков вашего агента в проекте.
 
 ## Первый запуск
 
@@ -33,4 +22,11 @@ tar -xzf "$skills_dir/test-writer/build/test-writer-skills.tar.gz" -C "$install_
 
 Агент учтёт коммиты ветки и локальные правки. Без базовой ветки он проверит локальные изменения, включая новые файлы. Если рабочее дерево чистое, возьмёт последний коммит. В отчёте вы увидите статус сборки и результаты запуска тестов.
 
-Для пробы на учебном проекте запустите `./sandbox.sh` из корня этого репозитория. Скрипт создаст песочницу с приложением [Coffee Run](examples/CoffeeRun/README.md) с установленными навыками и выведет путь к ней.
+## Песочница Coffee Run
+
+Запустите команду из корня репозитория. Она создаст временную копию [Coffee Run](examples/CoffeeRun/README.md) с установленными навыками и выведет путь к ней.
+
+| Команда | Что делает | Каталог навыков в песочнице |
+| --- | --- | --- |
+| `make sandbox` | Создаёт песочницу с навыками проекта | `.agents/skills/` |
+| `make sandbox gigacode` | Создаёт песочницу с навыками для GigaCode CLI | `.gigacode/skills/` |
