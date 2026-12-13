@@ -1,17 +1,17 @@
 ---
 name: init-test-guide
-description: Sets up a missing unit test target and writes TESTS.md with project instructions for coding agents adding or running tests, using project configuration and existing tests where available. Offers to update or regenerate existing guides.
+description: Sets up a missing unit test target (and a UI test target only when explicitly requested) and writes TESTS.md with project instructions for coding agents adding or running tests, using project configuration and existing tests where available. Offers to update or regenerate existing guides.
 ---
 
 # Document a module's testing conventions
 
 Write `TESTS.md` for the coding agent that will add, update, and run tests. Use the heading “Правила написания тестов”. Address the agent directly with imperative rules. Document reusable conventions for the whole project or module. Use existing tests as evidence for those conventions. Exclude individual tests, links to test cases, product scenarios, sample test implementations, coverage plans, and test inventories from the guide.
 
-In Russian guides for Xcode, use “тестовый таргет” for a test target and “юнит-тесты” for unit tests. Keep module and target identifiers exactly as spelled in the project configuration. For example: “Добавляй юнит-тесты модуля `CoffeeRun` в тестовый таргет `CoffeeRunTests`.” Substitute the project's actual names.
+In Russian guides for Xcode, use “тестовый таргет” for a test target, “юнит-тесты” for unit tests, and “UI-тесты” for UI tests. Keep module and target identifiers exactly as spelled in the project configuration. For example: “Добавляй юнит-тесты модуля `CoffeeRun` в тестовый таргет `CoffeeRunTests`.” Substitute the project's actual names.
 
 ## Optional input
 
-The request can target a specific module.
+The request can target a specific module or explicitly request setting up a UI test target as well. By default, create only a missing unit test target; never create a new UI test target unless explicitly requested.
 
 ## Find the modules
 
@@ -34,19 +34,24 @@ Show Update first. If the question tool has no description field, include the co
 
 On Update, recheck the framework against the current target and correct stale generated guidance. Preserve explicit team rules and flag any conflict with the code. On Regenerate, rebuild the guide from the current project. For several non-empty guides, identify each by path and allow a separate choice for each.
 
-## Set up the unit test target
+## Set up test targets
 
-Inspect the selected module's build configuration, including schemes, test plans, source sets, and existing targets. Reuse an existing unit test target even if it has no test files. If the project has no application, library, or build definition, ask which module and stack to initialize.
+Inspect the selected module's build configuration, including schemes, test plans, source sets, and existing unit and UI targets. Reuse existing unit or UI test targets even if they have no test files. If the project has no application, library, or build definition, ask which module and stack to initialize.
 
-Determine the framework before creating files. Inspect the sources that belong to the selected unit test target: imports, test declarations or base classes, and assertions. A starter test file counts. Check the target's runner and dependencies when the sources are inconclusive. Keep unit and UI targets separate. If frameworks differ by target or suite, document each scope separately. If a single unit test target mixes frameworks, list both and preserve the framework of an existing suite when extending it. For a new file, follow an explicit team rule or an established convention for its component. If neither resolves the choice, ask the team once and record its answer in `TESTS.md`. File counts alone do not establish a team preference. For a target with no framework evidence, consult comparable unit test targets and ask if the project gives no direction.
+Determine the framework before creating files. Inspect the sources that belong to the selected unit test target (and the existing UI test target, if present): imports, test declarations or base classes, and assertions. A starter test file counts. Check the target's runner and dependencies when the sources are inconclusive. Keep unit and UI targets separate. If frameworks differ by target or suite, document each scope separately. If a single unit test target mixes frameworks, list both and preserve the framework of an existing suite when extending it. For a new file, follow an explicit team rule or an established convention for its component. If neither resolves the choice, ask the team once and record its answer in `TESTS.md`. File counts alone do not establish a team preference. For a target with no framework evidence, consult comparable test targets and ask if the project gives no direction.
 
-When the module lacks a unit test target, create the smallest runnable unit test setup before documenting it:
+When the module lacks a **unit test target**, create the smallest runnable unit test setup by default before documenting it:
 
-- **Xcode app:** Add a hosted unit testing bundle for the app. Follow the project's generator if it uses one. For a directly maintained Xcode project, use a project editor such as the Ruby `xcodeproj` library (including a copy bundled with CocoaPods). Create the sources group and target, set the bundle product name (normally `PRODUCT_NAME = $(TARGET_NAME)`), add the app dependency, configure the test host and bundle loader for each build configuration, and include the bundle in the app scheme's Test action or its active test plan. Preserve existing actions and testables. If compilation needs a source file, use a minimal file importing the selected framework.
+- **Xcode app:** Add a hosted unit testing bundle (`com.apple.product-type.bundle.unit-test`) for the app. Follow the project's generator if it uses one. For a directly maintained Xcode project, use a project editor such as the Ruby `xcodeproj` library (including a copy bundled with CocoaPods). Create the sources group and target, set the bundle product name (normally `PRODUCT_NAME = $(TARGET_NAME)`), add the app dependency, configure the test host and bundle loader for each build configuration, and include the bundle in the app scheme's Test action or its active test plan. Preserve existing actions and testables. If compilation needs a source file, use a minimal file importing the selected framework.
 - **Swift package:** Add a `.testTarget` depending on the selected library and a compilable test source under the package's test root.
 - **Android Gradle module:** Reuse the Android plugin's local unit-test task and source set. Create the test source root if needed and configure the test framework through the project's dependency conventions. Use the existing variant and Gradle wrapper.
 
-Verify the result with the project's test build (for Xcode, run `xcodebuild build-for-testing` with the app scheme and a compatible simulator destination). Check that the selected target was actually built; a no-source or skipped task alone does not verify compilation. Report setup failures precisely. Do not generate sample business tests during initialization.
+Do **not** create a missing **UI test target** by default. Create a UI test target **only** when the user explicitly requests UI test setup:
+
+- **Xcode app:** Add a UI testing bundle (`com.apple.product-type.bundle.ui-testing`) using the project's generator or a project editor such as Ruby `xcodeproj`, set `PRODUCT_NAME = $(TARGET_NAME)`, `USES_XCTRUNNER = YES`, and `TEST_TARGET_NAME` pointing to the app target across build configurations, add the app dependency, and include the UI bundle in the app scheme's Test action or active test plan.
+- **Android Gradle module:** Configure the `androidTest` source set and instrumentation test runner/dependencies (`testInstrumentationRunner`) according to the module's Gradle setup.
+
+Verify any created or existing targets with the project's test build (for Xcode, run `xcodebuild build-for-testing` with the app scheme and a compatible simulator destination). Check that each selected target was actually built; a no-source or skipped task alone does not verify compilation. Report setup failures precisely. Do not generate sample business tests during initialization.
 
 ## What belongs in TESTS.md
 
@@ -56,6 +61,7 @@ Read the team instructions, build configuration, and any existing test layout. W
 - Describe the directory layout relative to the module root. Give paths for test files, mocks, stubs, and shared fixtures. Explain when a test double belongs alongside its suite and when it belongs in shared test support.
 - Specify naming conventions for test files, suites, tests, and test doubles. Describe how to supply dependencies and wait for asynchronous work when a project-wide convention applies.
 - Include the project's verified test command and any required scheme or target. Keep current setup problems in the response to the user.
+- If a UI test target exists in the module (or was set up on explicit request), document UI test rules in a short dedicated subsection: the UI test target/suite and framework, UI runner command (including simulator/locale flags if required), element selector conventions (`accessibilityIdentifier`, `testTag`, or text matching), waiting practices, and how deterministic mocks or fixtures are passed into the app (such as `launchArguments`, `launchEnvironment`, or test fixtures). If no UI test target exists yet, note in one line that UI tests are not configured yet and are only set up on request.
 
 ## Show the target layout
 
@@ -80,6 +86,6 @@ For local JVM unit tests in an Android Gradle module, show the module's actual s
 └── resources/               # Файлы с тестовыми данными
 ```
 
-Use `kotlin/` when it is the module's configured test source root, or `.java` for Java test files. Render only the tree that applies to the module. In Russian, name the concrete kind (мок, стаб, фейк, шпион) when known. For the general concept use “тестовая замена зависимости”. Give the placement rule in concrete terms: “Если мок или стаб используется только в одном тестовом файле, храни его в этом файле или рядом с ним. Если он нужен нескольким наборам тестов, перенеси его в общий каталог”. Use the actual directory name in the last sentence. Explain target membership or resource loading when relevant. Create support and resource directories as they acquire files.
+Use `kotlin/` when it is the module's configured test source root, or `.java` for Java test files. If the module already has a UI test target (or one was created on explicit request), also show its UI test directory tree alongside the unit tree (for example `<Module>UITests/` on Xcode or `<module>/src/androidTest/` on Android) using the actual project paths. Render only the trees that apply to the module. In Russian, name the concrete kind (мок, стаб, фейк, шпион) when known. For the general concept use “тестовая замена зависимости”. Give the placement rule in concrete terms: “Если мок или стаб используется только в одном тестовом файле, храни его в этом файле или рядом с ним. Если он нужен нескольким наборам тестов, перенеси его в общий каталог”. Use the actual directory name in the last sentence. Explain target membership or resource loading when relevant. Create support and resource directories as they acquire files.
 
 Report the guide path, the framework used to write tests, and whether the target was created or reused. State exactly what verification succeeded (build or test execution). Mention a diagnostic only when it blocks verification or requires a change to this test setup; explain its impact. Leave incidental compiler and linker warnings in the build log. A library named in a linker message does not establish which test API the project uses.

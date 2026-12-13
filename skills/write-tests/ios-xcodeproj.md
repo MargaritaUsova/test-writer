@@ -27,8 +27,13 @@ python3 <skill-dir>/scripts/register_xcode_test_file.py \
 
 ## 3. When no test target exists yet
 
+Create a **UI test target** only after the developer confirms UI testing (by default, only unit tests are created/initialized).
+
 - If the repository uses `project.yml` (XcodeGen) or `Project.swift` (Tuist), add the smallest standard unit or UI test target there and regenerate the `.xcodeproj`.
-- If it is a classic `.xcodeproj` without a generator, do not hand-write raw `PBXNativeTarget` / `XCBuildConfiguration` blocks in `project.pbxproj`. Use an installed project-manipulation tool (such as the `xcodeproj` Ruby gem) if available, or report the missing test target and exact setup step to the developer so they can add/confirm it in Xcode.
+- If it is a classic `.xcodeproj` without a generator, do not hand-write raw `PBXNativeTarget` / `XCBuildConfiguration` blocks in `project.pbxproj`. Use a project-manipulation library such as the Ruby `xcodeproj` gem (including a copy bundled with CocoaPods) if available:
+  - For a **unit test target** (`com.apple.product-type.bundle.unit-test`), configure `TEST_HOST`, `BUNDLE_LOADER`, app target dependency, and add it to the app scheme's Test action (or active test plan).
+  - For a **UI test target** (`com.apple.product-type.bundle.ui-testing`), configure `USES_XCTRUNNER = YES`, `TEST_TARGET_NAME` pointing to the app target, app dependency, and add it to the app scheme's Test action (or active test plan).
+  - If no project-manipulation tool is available, report the missing target and exact setup step to the developer so they can add/confirm it in Xcode.
 
 ## 4. Verify discovery
 
