@@ -19,18 +19,33 @@ Start at the repository root. Use the build configuration, targets, and test sui
 
 Write a guide in the root of each module with tests. If the project has no tests of its own, write one guide at the repository root using the same content rules.
 
+## How to ask the user
+
+Whenever this workflow needs a user decision (existing `TESTS.md`, ambiguous framework, or missing build definition):
+
+- **Interactive buttons first:** use the client's native multiple-choice question tool when available in the current session, passing structured options so the user can pick with a click or keyboard. Put the recommended option first and mark it `(Рекомендуется)` (or `(Recommended)` in English).
+- **Text fallback (when no interactive choice tool is available):** present numbered questions with a clear recommended answer so the user can reply with the option number or «да» to accept:
+
+```markdown
+❓ **Q1 — <Заголовок вопроса>:** <вопрос и пронумерованные варианты>
+
+➡️ **Рекомендуемый ответ:** <вариант и краткое «почему»>
+```
+
+Wait for an explicit selection before editing; a dismissed menu or unanswered prompt leaves files untouched.
+
 ## Choose how to write each guide
 
 Apply this rule to each destination `TESTS.md`, including a guide at the repository root. Create a missing or blank file (including whitespace-only content) directly from the project evidence.
 
-For a non-empty guide, use the client's native multiple-choice question tool if available in the current session. Pass the choices as structured options so the user can select one with the keyboard. Use the user's language. For Russian, ask “В `TESTS.md` уже есть правила. Что с ними сделать?” Use the actual relative path for a nested guide.
+For a non-empty guide, ask in the user's language following **How to ask the user** above. For Russian, ask “В `TESTS.md` уже есть правила. Что с ними сделать?” Use the actual relative path for a nested guide.
 
 | Option label | Option description |
 | --- | --- |
-| Обновить правила | Исправлю устаревшие сведения и ссылки. Заметки команды сохраню. |
+| Обновить правила (Рекомендуется) | Исправлю устаревшие сведения и ссылки. Заметки команды сохраню. |
 | Написать заново | Заменю весь файл. Записи, которые есть только в нём, будут потеряны. |
 
-Show Update first. If the question tool has no description field, include the consequences in the option text. If no interactive choice tool is available, show the same question and two numbered choices in chat. Wait for an explicit selection before editing; a highlighted option or dismissed menu leaves the file untouched.
+Show Update first as the recommended choice. If the question tool has no description field, include the consequences in the option text.
 
 On Update, recheck the framework against the current target and correct stale generated guidance. Preserve explicit team rules and flag any conflict with the code. On Regenerate, rebuild the guide from the current project. For several non-empty guides, identify each by path and allow a separate choice for each.
 

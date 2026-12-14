@@ -135,6 +135,36 @@ def run(
     )
 
 
+def run_streaming(
+    cmd: list[str],
+    *,
+    cwd: Path,
+    env: dict[str, str],
+    log_path: Path,
+) -> tuple[int, str]:
+    """Stream combined stdout/stderr live to terminal while saving full output to log_path."""
+    chunks: list[str] = []
+    with log_path.open("w", encoding="utf-8") as log_file:
+        proc = subprocess.Popen(
+            cmd,
+            cwd=str(cwd),
+            env=env,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            bufsize=1,
+        )
+        assert proc.stdout is not None
+        for line in proc.stdout:
+            chunks.append(line)
+            log_file.write(line)
+            log_file.flush()
+            sys.stdout.write(line)
+            sys.stdout.flush()
+        returncode = proc.wait()
+    return returncode, "".join(chunks)
+
+
 def resolve_agent(requested: str) -> str:
     if requested != "auto":
         return requested
@@ -159,7 +189,12 @@ def build_agent_command(agent: str, prompt: str) -> list[str]:
         return [binary, *flags, prompt]
     if agent == "codex":
         binary = os.environ.get("CODEX_BIN", "codex")
-        flags = shlex.split(os.environ.get("CODEX_FLAGS", "exec --full-auto"))
+        flags = shlex.split(
+            os.environ.get(
+                "CODEX_FLAGS",
+                "exec --dangerously-bypass-approvals-and-sandbox --ephemeral",
+            )
+        )
         return [binary, *flags, prompt]
     if agent == "claude":
         binary = os.environ.get("CLAUDE_BIN", "claude")
@@ -302,51 +337,67 @@ def evaluate_scenario(
             shutil.rmtree(tmp_root, ignore_errors=True)
         return False
 
-    print(f"RUN  [{scenario.name}] agent={agent} workspace={project}")
-    agent_res = run(cmd, cwd=project, env=env)
-    (tmp_root / "agent-stdout.log").write_text(agent_res.stdout, encoding="utf-8")
-    (tmp_root / "agent-stderr.log").write_text(agent_res.stderr, encoding="utf-8")
+    print(f"RUN  [{scenario.name}] agent={agent} workspace={project}", flush=True)
+    print(f"  [1/4] Running {agent} CLI...", flush=True)
+    agent_code, agent_output = run_streaming(
+        cmd,
+        cwd=project,
+        env=env,
+        log_path=tmp_root / "agent-output.log",
+    )
 
     ok = True
     try:
-        if agent_res.returncode != 0:
-            print(f"FAIL [{scenario.name}]: agent exited with code {agent_res.returncode}")
+        if agent_code != 0:
+            print(f"FAIL [{scenario.name}]: agent exited with code {agent_code}", flush=True)
             ok = False
 
         if scenario.kind == "audit":
+            print("  [2/2] Checking read-only git status & audit output...", flush=True)
             status = run(["git", "status", "--porcelain"], cwd=project, env=env).stdout.strip()
             expected_status = "M CoffeeRun/Checkout.swift"
             if status != expected_status:
-                print(f"FAIL [{scenario.name}]: audit-tests modified repository:\n{status}")
+                print(f"FAIL [{scenario.name}]: audit-tests modified repository:\n{status}", flush=True)
                 ok = False
-            combined_out = agent_res.stdout + "\n" + agent_res.stderr
-            if "ReservationStore" not in combined_out or (
-                "[GAP]" not in combined_out and "[BLOCKED]" not in combined_out
+            if "ReservationStore" not in agent_output or (
+                "[GAP]" not in agent_output and "[BLOCKED]" not in agent_output
             ):
-                print(f"FAIL [{scenario.name}]: audit output missing ReservationStore or [GAP]/[BLOCKED]")
+                print(
+                    f"FAIL [{scenario.name}]: audit output missing ReservationStore or [GAP]/[BLOCKED]",
+                    flush=True,
+                )
                 ok = False
         else:
+            print("  [2/4] Checking project.pbxproj & TestExample placeholder...", flush=True)
             pbx = project / "CoffeeRun.xcodeproj" / "project.pbxproj"
             lint = run(["plutil", "-lint", str(pbx)], cwd=project, env=env)
             if lint.returncode != 0:
-                print(f"FAIL [{scenario.name}]: plutil -lint failed: {lint.stderr.strip()}")
+                print(f"FAIL [{scenario.name}]: plutil -lint failed: {lint.stderr.strip()}", flush=True)
                 ok = False
 
             placeholders = list(project.rglob("TestExample.*"))
             if placeholders:
-                print(f"FAIL [{scenario.name}]: TestExample placeholder was not removed: {placeholders}")
+                print(
+                    f"FAIL [{scenario.name}]: TestExample placeholder was not removed: {placeholders}",
+                    flush=True,
+                )
                 ok = False
 
             if scenario.kind == "unit":
+                print(f"  [3/4] Running xcodebuild test ({destination})...", flush=True)
                 test_res = run_xcode_tests(project, destination, env)
                 if test_res.returncode != 0:
-                    print(f"FAIL [{scenario.name}]: xcodebuild test failed on generated tests")
+                    print(f"FAIL [{scenario.name}]: xcodebuild test failed on generated tests", flush=True)
                     ok = False
                 elif scenario.mutation:
+                    print(
+                        f"  [4/4] Running mutation check ('{scenario.mutation.old}' -> '{scenario.mutation.new}')...",
+                        flush=True,
+                    )
                     mut_file = project / scenario.mutation.rel_path
                     original = mut_file.read_text(encoding="utf-8")
                     if scenario.mutation.old not in original:
-                        print(f"FAIL [{scenario.name}]: cannot apply mutation '{scenario.mutation.old}'")
+                        print(f"FAIL [{scenario.name}]: cannot apply mutation '{scenario.mutation.old}'", flush=True)
                         ok = False
                     else:
                         mut_file.write_text(
@@ -358,26 +409,29 @@ def evaluate_scenario(
                         if mut_res.returncode == 0:
                             print(
                                 f"FAIL [{scenario.name}]: mutation survived! Tests still passed after "
-                                f"replacing '{scenario.mutation.old}' with '{scenario.mutation.new}'"
+                                f"replacing '{scenario.mutation.old}' with '{scenario.mutation.new}'",
+                                flush=True,
                             )
                             ok = False
             elif scenario.kind == "ui":
+                print("  [3/3] Checking UI test files and untouched app copy...", flush=True)
                 view_text = (project / "CoffeeRun" / "CheckoutView.swift").read_text(encoding="utf-8")
                 if scenario.expected_app_substring and scenario.expected_app_substring not in view_text:
                     print(
                         f"FAIL [{scenario.name}]: CheckoutView.swift copy was altered instead of "
-                        "reporting the UI discrepancy!"
+                        "reporting the UI discrepancy!",
+                        flush=True,
                     )
                     ok = False
                 ui_test_files = [
                     p for p in project.rglob("*UITest*.swift") if p.name != "TestExample.swift"
                 ]
                 if not ui_test_files:
-                    print(f"FAIL [{scenario.name}]: no UI test file generated")
+                    print(f"FAIL [{scenario.name}]: no UI test file generated", flush=True)
                     ok = False
 
         status_label = "PASS" if ok else "FAIL"
-        print(f"{status_label} [{scenario.name}] logs={tmp_root}")
+        print(f"{status_label} [{scenario.name}] logs={tmp_root}", flush=True)
         return ok
     finally:
         if not keep_tmp and ok:

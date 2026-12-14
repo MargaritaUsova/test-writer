@@ -27,13 +27,29 @@ Identify user-visible changes, including changes driven by logic outside view fi
 
 Keep the selected paths, hunks, and user-visible outcomes as the scope until verification is complete.
 
+## Interaction & code-proposal format
+
+- **User prompts:** whenever asking the user to choose or approve (missing `TESTS.md`, candidate Pixso frames, test seams, or target/framework setup), use the client's native multiple-choice / button tool when available, placing the recommended option first with `(Рекомендуется)` (or `(Recommended)`). If no interactive choice tool is available, number each question and include a recommended answer so replying with a number or «да» accepts it:
+  ```markdown
+  ❓ **Q1 — <Заголовок>:** <вопрос и пронумерованные варианты>
+
+  ➡️ **Рекомендуемый ответ:** <вариант и краткое «почему»>
+  ```
+  Pause and wait for an explicit selection before proceeding.
+- **Proposed code changes:** whenever proposing edits to application code (such as `accessibilityIdentifier`, `testTag`, or `launchArguments` hooks), visually separate each change from prose using a callout header with the file path and a fenced `diff` block (`-` / `+` lines):
+  > 🔧 **Предлагаемое изменение в коде:** `path/to/View.swift`
+  ```diff
+    Button("Оплатить") { ... }
+  +   .accessibilityIdentifier("checkout.payButton")
+  ```
+
 ## Choose how to proceed without a test guide
 
 For each affected module, look for a non-blank `TESTS.md` in the module root, then in the repository root. If either applies, use it and continue. A screen or component without tests can still have an applicable guide.
 
-If neither location provides rules, ask once for the affected modules: “Для этих изменений нет правил в TESTS.md. Как написать UI-тесты?” Use the client's native multiple-choice tool when available; otherwise offer the same numbered choices in chat. Present only this question, then pause the workflow until the user selects an option. If the tool returns while the answer is pending, yield to the user. Leave the workflow paused until an explicit choice arrives; wait before starting another skill, running the build, or asking about frameworks or Pixso links.
+If neither location provides rules, ask once for the affected modules following **Interaction & code-proposal format** above: “Для этих изменений нет правил в TESTS.md. Как написать UI-тесты?” Present only this question, then pause the workflow until the user selects an option. If the tool returns while the answer is pending, yield to the user. Leave the workflow paused until an explicit choice arrives; wait before starting another skill, running the build, or asking about frameworks or Pixso links.
 
-1. **Сначала создать TESTS.md** — run [init-test-guide](../init-test-guide/SKILL.md) for the affected modules and explicitly request setting up a UI test target as well, let it finish (including any framework choice), then read the resulting guide and resume this workflow for the originally selected changes.
+1. **Сначала создать TESTS.md (Рекомендуется)** — run [init-test-guide](../init-test-guide/SKILL.md) for the affected modules and explicitly request setting up a UI test target as well, let it finish (including any framework choice), then read the resulting guide and resume this workflow for the originally selected changes.
 2. **Сразу написать UI-тесты** — continue directly using the project's build configuration and nearby UI tests. Skip guide creation.
 
 ## Build the current application
@@ -75,13 +91,16 @@ Run the smallest existing UI test case as a baseline when available. Confirm tha
 2. **Seam policy (production code boundary):**
    - Follow any explicit seam rule recorded in `TESTS.md` without extra prompts.
    - By default (**ask before seam**), leave application code untouched and first use existing `accessibilityIdentifier` / `testTag` selectors, accessibility labels, localized copy, element hierarchy, and existing `launchArguments` / `launchEnvironment`, deep links, or mock-session helpers from `TESTS.md` or nearby UI tests.
-   - If a significant UI branch from the diff is blocked by missing testability hooks (such as an unlabeled non-text control needing `accessibilityIdentifier` / `testTag`, or a gated screen needing a `launchArguments` fixture or auth-bypass hook), collect all such blockers and ask the user **once** in their language (using the native multiple-choice tool when available, or a numbered list in chat):
-     1. **Добавить минимальный тестовый шов** — list the exact files and identifiers or launch flags to add;
+   - If a significant UI branch from the diff is blocked by missing testability hooks (such as an unlabeled non-text control needing `accessibilityIdentifier` / `testTag`, or a gated screen needing a `launchArguments` fixture or auth-bypass hook), collect all such blockers, show each proposed hook visually using the `> 🔧 **Предлагаемое изменение в коде:**` callout + `diff` block from **Interaction & code-proposal format**, and ask the user **once** in their language using that prompt format:
+     1. **Добавить минимальный тестовый шов (Рекомендуется)** — apply only the exact infrastructural diffs shown above;
      2. **Не менять код приложения** — leave those branches marked `[BLOCKED]` in the report.
    - Keep any approved seam strictly infrastructural (`accessibilityIdentifier` / `testTag`, `ProcessInfo.processInfo.arguments` / `environment` fixture hooks) with production behavior, copy, colors, layout, and screen states identical 1-to-1. Any mismatch between the app and Pixso stays untouched in app code and is reported as a failing UI discrepancy test.
 3. Check existing UI assertions before adding or updating coverage:
-   - **Isolate test concerns:** Keep layout, scroll, toggle, and stepper tests independent of unrelated business numbers or prices (for example, check a stable label like `"Итого"` when testing pinned footer layout, or `"1 шт."` / `isEnabled` when testing quantity buttons, rather than hardcoding calculated totals). Keep exact Pixso copy/price assertions in dedicated design-match tests.
+   - **Handle SwiftUI composite rows & off-screen elements:** For SwiftUI composite rows (such as `LabeledContent`, `Toggle`, or grouped `HStack`s) where label and value merge into one accessibility node, match via `label CONTAINS` on `app.descendants(matching: .any)` when `staticTexts[...]` misses a visible value, and scroll (`app.swipeUp()`) before asserting elements located below the fold.
+   - **Isolate test concerns:** Keep layout, scroll, toggle, and stepper tests independent of unrelated business numbers or prices (for example, check a stable label like `"Итого"` when testing pinned footer layout, or `"1 шт."` / `isEnabled` when testing quantity buttons, rather than hardcoding calculated totals). Keep exact Pixso copy/price assertions in dedicated design-match tests, and leave exhaustive input/edge-case permutations (such as whitespace/casing variations) to unit tests.
    - **Write device-resilient scroll/layout checks:** Use `swipeUp()` or standard scroll helpers rather than small fixed-pixel drags (such as `dy: -140`) that can bounce back or fail on larger simulators, and account for screens where content fits without scrolling.
+   - **Wait for state updates & manage focus/clean state:** Always use `waitForExistence(timeout:)` after taps, typing, animations, or timer/async updates instead of immediate `.exists` / `.isHittable` checks. Dismiss the software keyboard (if opened) before tapping controls in the lower half of the screen, pin locale/language launch arguments (such as `-AppleLanguages` / `-AppleLocale`) when asserting formatted numbers or localized Pixso copy, and reset any persisted state (such as active reservations) in setup so tests do not depend on execution order.
+   - **Never invent launch arguments or `UserDefaults` overrides:** Only pass `launchArguments` / `launchEnvironment` keys that are explicitly read by the app code (or documented in `TESTS.md` / nearby UI tests) with the exact value type the app expects (for example, command-line `UserDefaults` arguments pass strings/numbers/booleans, not `Date` objects).
    - **Write non-tautological assertions:** Assert concrete expected labels and states derived from Pixso or seeded fixtures rather than echoing production constants, and drive the real screen flow.
    - Reuse deterministic data or network fixtures and wait for observable UI states.
 4. Add missing cases or update existing UI assertions in the **existing UI test file** for that screen or flow when one exists; create a new file only for a new screen or flow without existing tests (or when `TESTS.md` / the existing suite requires separate files).

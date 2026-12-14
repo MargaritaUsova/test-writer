@@ -36,13 +36,31 @@ Map each selected outcome to a criterion or section, including inputs, prerequis
 
 If the developer asks only for a comparison, report matches, discrepancies, and unverified outcomes within the same Git scope, with requirement references and code locations. Stop before the test-writing workflow and leave files untouched.
 
+If a Confluence criterion contradicts the changed behavior and the developer requested tests, pause test generation. Ask a dedicated question using the interaction format below to confirm which behavior is authoritative, or whether the developer needs to confirm the contract with the backend team. Resume only after the developer resolves the conflict. Record the decision and its source in the final report.
+
+## Interaction & code-proposal format
+
+- **User prompts:** whenever asking the user to choose or approve, use the client's native multiple-choice / button tool when available, placing the recommended option first with `(Рекомендуется)` (or `(Recommended)`). If no interactive choice tool is available, number each question and include a recommended answer so replying with a number or «да» accepts it:
+  ```markdown
+  ❓ **Q1 — <Заголовок>:** <вопрос и пронумерованные варианты>
+
+  ➡️ **Рекомендуемый ответ:** <вариант и краткое «почему»>
+  ```
+  Pause and wait for an explicit selection before proceeding.
+- **Proposed code changes:** whenever proposing edits to production code (such as a minimal test seam), visually separate each change from prose using a callout header with the file path and a fenced `diff` block (`-` / `+` lines):
+  > 🔧 **Предлагаемое изменение в коде:** `path/to/File.swift`
+  ```diff
+  - init() {
+  + init(defaults: UserDefaults = .standard) {
+  ```
+
 ## Choose how to proceed without a test guide
 
 For each affected module, look for a non-blank `TESTS.md` in the module root, then in the repository root. If either applies, use it and continue. A component without tests can still have an applicable guide.
 
-If neither location provides rules, ask once for the affected modules: “Для этих изменений нет правил в TESTS.md. Как написать тесты?” Use the client's native multiple-choice tool when available; otherwise offer the same numbered choices in chat. Present only this question, then pause the workflow until the user selects an option. If the tool returns while the answer is pending, yield to the user. Leave the workflow paused until an explicit choice arrives; wait before starting another skill, running the build, or asking about frameworks.
+If neither location provides rules, ask once for the affected modules following **Interaction & code-proposal format** above: “Для этих изменений нет правил в TESTS.md. Как написать тесты?” Present only this question, then pause the workflow until the user selects an option. If the tool returns while the answer is pending, yield to the user. Leave the workflow paused until an explicit choice arrives; wait before starting another skill, running the build, or asking about frameworks.
 
-1. **Сначала создать TESTS.md** — run [init-test-guide](../init-test-guide/SKILL.md) for the affected modules, let it finish (including any framework choice), then read the resulting guide and resume this workflow for the originally selected changes.
+1. **Сначала создать TESTS.md (Рекомендуется)** — run [init-test-guide](../init-test-guide/SKILL.md) for the affected modules, let it finish (including any framework choice), then read the resulting guide and resume this workflow for the originally selected changes.
 2. **Сразу написать тесты** — continue directly using the project's build configuration and nearby tests. Skip guide creation.
 
 ## Build the current application
@@ -71,12 +89,12 @@ If a known passing test exists, try the command on that file or case. Confirm th
    - `[BLOCKED]` — blocked by a hardcoded dependency or missing test seam (state the concrete blocker).
 2. Prioritize `[GAP]` branches by user impact (such as charging for a failed payment) and match them against existing assertions:
    - When the diff intentionally changes existing logic and an existing test asserts the old behavior, update that test (or remove obsolete assertions) to match the new behavior when the intent is clear from the diff, requirements, or design. Skip and flag the conflict only when the change looks like an accidental regression or the expected behavior is genuinely ambiguous.
-   - In Confluence mode, use the mapped criterion when creating or updating an assertion. Keep the expected result when it exposes a discrepancy and report the criterion, expected result, actual result, and test.
+   - In Confluence mode, use the mapped criterion or the expectation confirmed by the developer when creating or updating an assertion. If a test exposes a discrepancy after the expectation has been confirmed, preserve the confirmed expectation and report the expected result, actual result, and test.
    - Preserve existing tests for unchanged behavior and respect the developer's uncommitted edits.
 3. **Seam policy (production code boundary):**
    - Follow any explicit seam rule recorded in `TESTS.md` without extra prompts.
-   - By default (**ask before seam**), first exhaust extension points that leave production code untouched (`URLProtocol`, existing `init` parameters, existing protocols). If a significant diff branch remains blocked by a hardcoded dependency (such as direct `Date()`, `UserDefaults.standard`, or private inline services), collect all such blockers and ask the user **once** in their language (using the native multiple-choice tool when available, or a numbered list in chat):
-     1. **Добавить минимальный тестовый шов** — list the exact files and backward-compatible signatures to add;
+   - By default (**ask before seam**), first exhaust extension points that leave production code untouched (`URLProtocol`, existing `init` parameters, existing protocols). If a significant diff branch remains blocked by a hardcoded dependency (such as direct `Date()`, `UserDefaults.standard`, or private inline services), collect all such blockers, show each proposed seam visually using the `> 🔧 **Предлагаемое изменение в коде:**` callout + `diff` block from **Interaction & code-proposal format**, and ask the user **once** in their language using that prompt format:
+     1. **Добавить минимальный тестовый шов (Рекомендуется)** — apply only the exact backward-compatible diffs shown above;
      2. **Не менять код приложения** — leave those branches marked `[BLOCKED]` in the report.
    - Keep any approved seam strictly infrastructural and call-site backward compatible (for example, default-value parameters in `init`/methods such as `defaults: UserDefaults = .standard`, widening `private` to `internal` for `@testable import`, or extracting a thin protocol with the existing default implementation) while keeping production behavior identical 1-to-1. Leave business logic, formulas, and branch conditions untouched; when actual behavior conflicts with expected behavior, keep the failing test and report the bug.
 4. Add missing cases in priority order into the **existing test file** for the affected component or feature. Create a new test file only when no test file exists for that component/feature yet (or when `TESTS.md` / the existing suite requires separate files). Follow the conventions documented in `TESTS.md` (when accurate) and the module's framework, naming conventions, and dependency setup. For iOS/Xcode projects, whenever you create a new `.swift` or `.m` test file (or need a missing unit test target), follow [the Xcode registration procedure](ios-xcodeproj.md) so the file is compiled into the target before running tests.
