@@ -64,9 +64,9 @@ When a guide is available, use it as the primary reference for test location, ta
 
 Read the module's test configuration and inspect nearby tests (or the component's existing test file) as needed to confirm concrete patterns and locate where new or updated assertions belong. If `TESTS.md` conflicts with the actual configuration or existing tests (for example, after a framework or target change), follow the actual configuration and tests, note the mismatch in the final report, and recommend refreshing `TESTS.md` with [init-test-guide](../init-test-guide/SKILL.md) and choosing **Update**.
 
-Run the existing unit test suite if available. Record any failures before adding or updating tests.
+Run the existing unit tests for the affected module or target if available (avoiding a full multi-module repository suite on large projects). Record any failures before adding or updating tests.
 
-If a known passing test exists, try the command on that file or case. Confirm that the runner selected it and that it passed. Use the same command pattern for new and updated tests. If the runner only supports suites, choose the smallest applicable suite.
+If a known passing test exists, try the command on that file or case (for example `xcodebuild test-without-building -only-testing:<Target>/<Class>` on iOS or `./gradlew :<module>:test<Variant>UnitTest --tests <Package.Class>` on Android). Confirm that the runner selected it and that it passed. Use the same command pattern for new and updated tests. If the runner only supports suites, choose the smallest applicable suite.
 
 ## Add and update test cases
 
@@ -82,7 +82,7 @@ If a known passing test exists, try the command on that file or case. Confirm th
    - By default (**ask before seam**), first exhaust extension points that leave production code untouched (`URLProtocol`, existing `init` parameters, existing protocols). If a significant diff branch remains blocked by a hardcoded dependency (such as direct `Date()`, `UserDefaults.standard`, or private inline services), collect all such blockers, show each proposed seam visually using the `> 🔧 **Предлагаемое изменение в коде:**` callout + `diff` block from **Interaction & code-proposal format**, and ask the user **once** in their language using that prompt format:
      1. **Добавить минимальный тестовый шов (Рекомендуется)** — apply only the exact backward-compatible diffs shown above;
      2. **Не менять код приложения** — leave those branches marked `[BLOCKED]` in the report.
-   - Keep any approved seam strictly infrastructural and call-site backward compatible (for example, default-value parameters in `init`/methods such as `defaults: UserDefaults = .standard`, widening `private` to `internal` for `@testable import`, or extracting a thin protocol with the existing default implementation) while keeping production behavior identical 1-to-1. Leave business logic, formulas, and branch conditions untouched; when actual behavior conflicts with expected behavior, keep the failing test and report the bug.
+   - Keep any approved seam strictly infrastructural and call-site backward compatible (for example, default-value parameters in `init`/constructors such as `defaults: UserDefaults = .standard` or `dispatcher: CoroutineDispatcher = Dispatchers.Main`, widening `private` to `internal` for `@testable import` / Kotlin `internal`, or extracting a thin interface/protocol with the existing default implementation) while keeping production behavior identical 1-to-1. Leave business logic, formulas, and branch conditions untouched; when actual behavior conflicts with expected behavior, keep the failing test and report the bug.
 4. Add missing cases in priority order into the **existing test file** for the affected component or feature. Create a new test file only when no test file exists for that component/feature yet (or when `TESTS.md` / the existing suite requires separate files). Follow the conventions documented in `TESTS.md` (when accurate) and the module's framework, naming conventions, and dependency setup. For iOS/Xcode projects, whenever you create a new `.swift` or `.m` test file (or need a missing unit test target), follow [the Xcode registration procedure](ios-xcodeproj.md) so the file is compiled into the target before running tests.
 5. **Write non-tautological assertions:**
    - Compute expected values independently of production code and write them as concrete literals (for example, `XCTAssertEqual(breakdown.total, 770)` instead of repeating `subtotal - discount + delivery`).
@@ -95,7 +95,7 @@ Run the new and updated tests. Return to the branch tree, mark each newly covere
 
 If a known outcome still lacks a check, add it, rerun the affected tests, and repeat the review. Record any `[BLOCKED]` case with its concrete reason.
 
-Run the project unit test suite if available and compare failures with the initial run. Present the report in the user's language (Russian by default), including:
+Run the affected module or target unit tests (not the entire multi-module repository suite on large projects) and compare failures with the initial run. Present the report in the user's language (Russian by default), including:
 - build status and any compile errors,
 - the final ASCII branch tree (`[OK]` / `[GAP→OK]` / `[BLOCKED]`),
 - created and updated test files, updated or removed assertions, approved seams (if any), commands, and results (or the blocker if tests could not run), and

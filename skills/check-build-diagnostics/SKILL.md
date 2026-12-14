@@ -21,6 +21,7 @@ Use this skill when you want to verify whether local changes, a PR branch, or th
 Use the project's normal application build and configured lint or static-analysis checks:
 
 - For Xcode, use the same workspace or project, app scheme, configuration, SDK, destination, and Xcode version on both revisions.
+- For Android Gradle, use the same module task, build variant, JDK, and Gradle wrapper on both revisions, and avoid comparing cached/incremental runs against fresh diagnostics (pass `--no-build-cache --rerun-tasks` when a clean comparison is required).
 - Respect each revision's tracked source, settings, and dependency locks.
 - Use two separate fresh temporary build output directories under `/tmp` (`DerivedData` for Xcode) so two full builds are compared cleanly without relying on incremental logs or persistent disk caches. Clean up both temporary build directories after comparing diagnostics.
 - Capture each command's exit status and diagnostics even on failure.
