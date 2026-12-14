@@ -37,7 +37,7 @@
 ```text
 test-writer/
 ├── AGENTS.md
-├── Makefile                         # build-skills, check-skills, validate, sandbox, eval
+├── Makefile                         # build-skills, validate, sandbox, eval
 ├── README.md                        # Обновлённая таблица 6 навыков, install.sh, песочница и evals
 ├── docs/
 │   └── improvement-plan.md          # Этот документ
@@ -238,7 +238,7 @@ test-writer/
 1. Создать `templates/sections/`, `templates/shared-files/ios-xcodeproj.md` и перенести туда текущие 4 навыка в виде `.tmpl`, вычистив дублирование и применив правила из `.agents/skills/writing-for-agents/SKILL.md`.
 2. Реализовать `scripts/build_skills.py` и `scripts/validate_skills.py` на стандартном Python 3.
 3. Добавить `scripts/install.sh` (`--host codex|gigacode|claude`) и расширить `scripts/sandbox.sh` поддержкой `claude`.
-4. Обновить `Makefile` целями `build-skills`, `check-skills`, `validate`, `sandbox`.
+4. Обновить `Makefile` целями `build-skills`, `validate`, `sandbox`.
 
 **Критерий завершения P0:** `make build-skills && make validate` проходит без ошибок; каждая папка в `skills/` самодостаточна; `scripts/install.sh` и `make sandbox` работают для `codex`, `gigacode` и `claude`.
 

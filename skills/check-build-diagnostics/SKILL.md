@@ -1,6 +1,6 @@
 ---
 name: check-build-diagnostics
-description: Compares application build, lint, and static-analysis diagnostics against the baseline revision to isolate newly introduced warnings and errors.
+description: Compare compiler, lint, and static-analysis warnings and errors against the baseline revision.
 ---
 
 # Compare build diagnostics against baseline
@@ -22,7 +22,7 @@ Use the project's normal application build and configured lint or static-analysi
 
 - For Xcode, use the same workspace or project, app scheme, configuration, SDK, destination, and Xcode version on both revisions.
 - Respect each revision's tracked source, settings, and dependency locks.
-- Use separate fresh build outputs (`DerivedData` for Xcode) so an incremental log is never compared with a full build. A cached baseline report is usable only when its revision, inputs, toolchain, and invocation match.
+- Use separate fresh build outputs (`DerivedData` for Xcode) so two full builds are compared cleanly rather than an incremental log against a full build. A cached baseline report is usable only when its revision, inputs, toolchain, and invocation match.
 - Capture each command's exit status and diagnostics even on failure.
 
 ## Match and filter diagnostics
