@@ -44,3 +44,5 @@ test-writer — набор навыков для подготовки тесто
 | --- | --- |
 | `make sandbox` | Открывает песочницу с навыками в `.agents/skills/` |
 | `make sandbox gigacode` | Открывает песочницу для GigaCode CLI с навыками в `.gigacode/skills/` |
+
+Макет Coffee Run в Pixso для проверки `write-ui-tests`: https://pixso.net/app/design/dAqKh1E8lik5dIBGDOZv4w?icon_type=1&page-id=0%3A1
