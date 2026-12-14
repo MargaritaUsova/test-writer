@@ -138,17 +138,21 @@ def run(
 def resolve_agent(requested: str) -> str:
     if requested != "auto":
         return requested
-    for candidate in ("codex", "gigacode", "claude"):
+    for candidate in ("agy", "codex", "gigacode", "claude"):
         binary = os.environ.get(f"{candidate.upper()}_BIN", candidate)
         if shutil.which(binary):
             return candidate
     raise RuntimeError(
-        "No supported agent CLI found in PATH (tried codex, gigacode, claude). "
-        "Pass --agent <name> or set GIGACODE_BIN / CODEX_BIN / CLAUDE_BIN."
+        "No supported agent CLI found in PATH (tried agy, codex, gigacode, claude). "
+        "Pass --agent <name> or set AGY_BIN / GIGACODE_BIN / CODEX_BIN / CLAUDE_BIN."
     )
 
 
 def build_agent_command(agent: str, prompt: str) -> list[str]:
+    if agent == "agy":
+        binary = os.environ.get("AGY_BIN", "agy")
+        flags = shlex.split(os.environ.get("AGY_FLAGS", "--dangerously-skip-permissions -p"))
+        return [binary, *flags, prompt]
     if agent == "gigacode":
         binary = os.environ.get("GIGACODE_BIN", "gigacode")
         flags = shlex.split(os.environ.get("GIGACODE_FLAGS", "--print"))
@@ -384,7 +388,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Run local CoffeeRun evals for test-writer skills.")
     parser.add_argument(
         "--agent",
-        choices=["auto", "codex", "gigacode", "claude"],
+        choices=["auto", "agy", "codex", "gigacode", "claude"],
         default="auto",
         help="Agent CLI adapter to execute.",
     )
