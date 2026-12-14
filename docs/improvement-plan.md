@@ -22,7 +22,7 @@
 | Вопрос | Принятое решение | Отвергнутые альтернативы (не внедрять) |
 | --- | --- | --- |
 | **Линейка навыков в `skills/`** | **6 навыков**: `init-test-guide`, `audit-tests` *(новый, read-only)*, `write-unit-tests`, `write-ui-tests`, `check-build-diagnostics`, `prepare-pr-tests` *(новый, последовательный конвейер перед PR)*. | Параллельный запуск unit и UI генераторов в одной рабочей копии (ломает `project.pbxproj` и блокирует `DerivedData/build.db`). |
-| **Устранение дублирования (DRY)** | Исходники и общие секции хранятся в `templates/`. Скрипт на стандартном **Python 3** (без внешних зависимостей и `bun`) собирает из них самодостаточные папки в `skills/`. Собранный `skills/` **коммитится в Git**. | Вынос общих файлов в `skills/_shared/` (ломает установку простым копированием одной папки навыка) или генерация только на лету при установке. |
+| **Редактирование навыков** | Навыки редактируются напрямую в самодостаточных папках `skills/` (без отдельной прослойки `templates/` и кодогенерации). Целостность frontmatter и внутренних ссылок проверяется скриптом `scripts/validate_skills.py`. | Промежуточная кодогенерация из `templates/` (лишний шаг при прямых правках командой) и `skills/_shared/` (ломает копирование одной папки). |
 | **Установка в целевые проекты** | Скрипт `scripts/install.sh --host <codex\|gigacode\|claude> <target-repo>` **копирует** папки из `skills/` в `.agents/skills`, `.gigacode/skills` или `.claude/skills`. `scripts/sandbox.sh` поддерживает те же 3 хоста. | Симлинки (могут не читаться песочницами CLI-агентов). |
 | **Политика вмешательства в код приложения (Seam Policy)** | **Единая для всех тестов (Unit и UI):** по умолчанию код приложения не меняется. Инфраструктурные тестовые швы без изменения бизнес-логики и дизайна допускаются **только** после явного согласия разработчика в чате либо по правилу, записанному в `TESTS.md`. Подгонять логику, формулы, тексты, цвета или состояния UI под тест запрещено всегда. | Безусловный запрет на швы в unit-тестах или тихий рефакторинг prod-кода без согласия разработчика. |
 | **Хранение состояния и кэшей** | **100% stateless.** Никаких служебных папок `.test-writer/` или `.git/test-writer/` и JSON-кэшей на диске. `check-build-diagnostics` собирает baseline и current во временных папках в `/tmp` с изолированными `DerivedData` и удаляет их по завершении. Отчёт и плашка для PR выводятся в чат. | Персистентный дисковый кэш базовой сборки и история отчётов в репозитории. |
@@ -37,28 +37,11 @@
 ```text
 test-writer/
 ├── AGENTS.md
-├── Makefile                         # build-skills, validate, sandbox, eval
+├── Makefile                         # validate, sandbox, eval
 ├── README.md                        # Обновлённая таблица 6 навыков, install.sh, песочница и evals
 ├── docs/
 │   └── improvement-plan.md          # Этот документ
-├── templates/                       # Единственный источник правды для текстов навыков
-│   ├── sections/                    # Переиспользуемые фрагменты Markdown
-│   │   ├── select-changes.md        # Выбор diff (PR base / dirty tree / HEAD)
-│   │   ├── missing-guide-gate.md    # Вопрос при отсутствии TESTS.md и пауза до ответа
-│   │   ├── incremental-build.md     # Предварительная инкрементальная сборка модуля
-│   │   ├── seam-policy.md           # Единая политика тестовых швов для unit и UI
-│   │   ├── diff-branch-map.md       # Правила дерева веток [OK]/[GAP]/[BLOCKED] и анти-тавтологий
-│   │   └── pr-evidence-block.md     # Формат финальной плашки для описания PR/MR
-│   ├── shared-files/
-│   │   └── ios-xcodeproj.md         # Единый справочник регистрации файлов/таргетов в Xcode
-│   └── skills/                      # Шаблоны каждого из 6 дистрибутивных навыков
-│       ├── init-test-guide/SKILL.md.tmpl
-│       ├── audit-tests/SKILL.md.tmpl
-│       ├── write-unit-tests/SKILL.md.tmpl
-│       ├── write-ui-tests/SKILL.md.tmpl
-│       ├── check-build-diagnostics/SKILL.md.tmpl
-│       └── prepare-pr-tests/SKILL.md.tmpl
-├── skills/                          # СГЕНЕРИРОВАННЫЙ чистый дистрибутив (коммитится в Git)
+├── skills/                          # Самодостаточные навыки (редактируются напрямую)
 │   ├── init-test-guide/SKILL.md
 │   ├── audit-tests/SKILL.md
 │   ├── write-unit-tests/
@@ -70,7 +53,6 @@ test-writer/
 │   ├── check-build-diagnostics/SKILL.md
 │   └── prepare-pr-tests/SKILL.md
 ├── scripts/
-│   ├── build_skills.py              # Сборка templates/ -> skills/ (и режим --check)
 │   ├── validate_skills.py           # Tier 1 статическая валидация skills/
 │   ├── install.sh                   # Копирование навыков в проект (--host codex|gigacode|claude)
 │   └── sandbox.sh                   # Временная песочница CoffeeRun (codex|gigacode|claude)
@@ -95,13 +77,11 @@ test-writer/
 
 ## 3. Детальная спецификация компонентов
 
-### 3.1. Сборщик шаблонов (`scripts/build_skills.py`) и установщик (`scripts/install.sh`)
+### 3.1. Установщик (`scripts/install.sh`) и песочница (`scripts/sandbox.sh`)
 
-1. **Синтаксис шаблонов:**
-   - В `templates/skills/<skill>/SKILL.md.tmpl` поддерживаются директивы включения общих секций, например `{{include:sections/select-changes.md}}`, и подстановка параметров при необходимости (например, тип тестов `unit` / `UI` в `missing-guide-gate.md`).
-   - Конфигурация копируемых сопутствующих файлов (таких как `shared-files/ios-xcodeproj.md` → `skills/write-unit-tests/ios-xcodeproj.md` и `skills/write-ui-tests/ios-xcodeproj.md`) задаётся декларативно в `build_skills.py`, причём в `ios-xcodeproj.md` унифицируются примеры для Unit и UI таргетов (`AppTests` / `AppUITests`, `bundle.unit-test` / `bundle.ui-testing`).
-   - Сгенерированные файлы в `skills/` **не содержат** ссылок на `templates/` и остаются чистыми Markdown-документами с валидным YAML frontmatter в первой строке (`---`).
-   - Запуск `python3 scripts/build_skills.py` перезаписывает `skills/`; запуск `python3 scripts/build_skills.py --check` возвращает ненулевой код выхода, если содержимое `skills/` на диске расходится с результатом сборки из `templates/`.
+1. **Самодостаточность `skills/`:**
+   - Все файлы в `skills/` редактируются напрямую, не содержат ссылок за пределы `skills/` и имеют валидный YAML frontmatter в первой строке (`---`).
+   - Общие справочники (например, `ios-xcodeproj.md` в `write-unit-tests/` и `write-ui-tests/`) поддерживаются синхронно внутри соответствующих папок навыков.
 2. **Скрипт установки `scripts/install.sh`:**
    - Интерфейс: `./scripts/install.sh [--host codex|gigacode|claude] [--skill <name>] <target-project-dir>` (по умолчанию `--host codex`, без `--skill` ставятся все 6 навыков).
    - Маппинг каталогов:
@@ -146,7 +126,7 @@ test-writer/
 
 ### 3.3. Единая Seam Policy (политика тестовых швов для Unit и UI)
 
-Этот блок включается из `templates/sections/seam-policy.md` и в `write-unit-tests`, и в `write-ui-tests` (заменяя прежний безусловный запрет в `write-ui-tests` и отсутствие правила в `write-unit-tests`), а также документируется через `init-test-guide`:
+Этот блок включается напрямую в `skills/write-unit-tests/SKILL.md` и `skills/write-ui-tests/SKILL.md` (заменяя прежний безусловный запрет в `write-ui-tests` и отсутствие правила в `write-unit-tests`), а также документируется через `init-test-guide`:
 
 1. **Приоритет `TESTS.md`:** если в `TESTS.md` проекта явно записано правило команды по тестовым швам (например, *«разрешено добавлять default-параметры зависимостей в `init` и `accessibilityIdentifier` во вью»* или *«код приложения изменять нельзя»*), агент следует `TESTS.md` без лишних вопросов.
 2. **Поведение по умолчанию (Ask before seam):**
@@ -194,11 +174,10 @@ test-writer/
 > Облачный CI (`.github/workflows`) **не создаётся**. Все проверки запускаются локально через `Makefile`.
 
 #### Уровень 1: `make validate` (`scripts/validate_skills.py`, < 2 сек, 0 токенов)
-1. Запускает `build_skills.py --check` (гарантирует, что `skills/` полностью синхронизирован с `templates/`).
-2. Проверяет каждый `skills/*/SKILL.md`:
+1. Проверяет каждый `skills/*/SKILL.md`:
    - наличие корректного YAML frontmatter с непустыми `name` (совпадает с именем папки) и `description`;
-   - отсутствие нераскрытых маркеров шаблона (`{{...}}`);
-   - существование всех файлов по относительным Markdown-ссылкам **внутри** `skills/` (и отсутствие ссылок, ведущих наружу в `templates/`, `docs/` или `.agents/`).
+   - отсутствие случайных незакрытых маркеров `{{...}}`;
+   - существование всех файлов по относительным Markdown-ссылкам **внутри** `skills/` (и отсутствие ссылок, ведущих наружу в `docs/` или `.agents/`).
 
 #### Уровень 2: `make eval` (`evals/run_evals.py`, локальный прогон на `CoffeeRun`)
 1. **Поддержка агентских CLI (`AGENT=gigacode|codex|claude`, по умолчанию автовыбор доступного или заданного через переменную):**
@@ -234,28 +213,27 @@ test-writer/
 
 > В новой сессии можно попросить агента выполнить весь план целиком либо двигаться по одному этапу (`P0` → `P1` → `P2` → `P3`). Каждый этап оставляет репозиторий в полностью рабочем состоянии.
 
-### Этап P0 — Шаблонизатор, валидатор Tier 1 и установщик
-1. Создать `templates/sections/`, `templates/shared-files/ios-xcodeproj.md` и перенести туда текущие 4 навыка в виде `.tmpl`, вычистив дублирование и применив правила из `.agents/skills/writing-for-agents/SKILL.md`.
-2. Реализовать `scripts/build_skills.py` и `scripts/validate_skills.py` на стандартном Python 3.
+### Этап P0 — Валидатор Tier 1 и установщик
+1. Применить правила `.agents/skills/writing-for-agents/SKILL.md` к текущим 4 навыкам в `skills/` и унифицировать `ios-xcodeproj.md`.
+2. Реализовать `scripts/validate_skills.py` на стандартном Python 3.
 3. Добавить `scripts/install.sh` (`--host codex|gigacode|claude`) и расширить `scripts/sandbox.sh` поддержкой `claude`.
-4. Обновить `Makefile` целями `build-skills`, `validate`, `sandbox`.
+4. Обновить `Makefile` целями `validate` и `sandbox`.
 
-**Критерий завершения P0:** `make build-skills && make validate` проходит без ошибок; каждая папка в `skills/` самодостаточна; `scripts/install.sh` и `make sandbox` работают для `codex`, `gigacode` и `claude`.
+**Критерий завершения P0:** `make validate` проходит без ошибок; каждая папка в `skills/` самодостаточна; `scripts/install.sh` и `make sandbox` работают для `codex`, `gigacode` и `claude`.
 
 ### Этап P1 — Обновление ядра навыков (Seam Policy, дерево веток, плашка PR, stateless диагностика)
-1. Добавить секции `seam-policy.md`, `diff-branch-map.md` и `pr-evidence-block.md` в `templates/sections/`.
-2. Подключить единую Seam Policy, дерево веток `[OK]`/`[GAP→OK]`/`[BLOCKED]`, правила против тестов-пустышек и финальную плашку `Проверки для PR` в `write-unit-tests` и `write-ui-tests`.
-3. Обновить `init-test-guide` (документирование политики швов в `TESTS.md`) и `check-build-diagnostics` (чистая stateless-сборка через `/tmp` без упоминания дискового кэша).
-4. Пересобрать `skills/` и прогнать `make validate`.
+1. Подключить единую Seam Policy, дерево веток `[OK]`/`[GAP→OK]`/`[BLOCKED]`, правила против тестов-пустышек и финальную плашку `Проверки для PR` в `skills/write-unit-tests/SKILL.md` и `skills/write-ui-tests/SKILL.md`.
+2. Обновить `skills/init-test-guide/SKILL.md` (документирование политики швов в `TESTS.md`) и `skills/check-build-diagnostics/SKILL.md` (чистая stateless-сборка через `/tmp` без упоминания дискового кэша).
+3. Прогнать `make validate`.
 
-**Критерий завершения P1:** обновлённые файлы в `skills/` собраны из шаблонов, проходят `make validate`, не содержат упоминаний дискового кэша или режимов `quick/standard/exhaustive` и реализуют единую Seam Policy для Unit и UI.
+**Критерий завершения P1:** обновлённые файлы в `skills/` проходят `make validate`, не содержат упоминаний дискового кэша или режимов `quick/standard/exhaustive` и реализуют единую Seam Policy для Unit и UI.
 
 ### Этап P2 — Новые навыки `audit-tests` и `prepare-pr-tests`
-1. Создать шаблоны `templates/skills/audit-tests/SKILL.md.tmpl` (строгий read-only аудит по diff'у) и `templates/skills/prepare-pr-tests/SKILL.md.tmpl` (последовательный pre-PR конвейер с умным гейтом по UI/Pixso).
+1. Создать `skills/audit-tests/SKILL.md` (строгий read-only аудит по diff'у) и `skills/prepare-pr-tests/SKILL.md` (последовательный pre-PR конвейер с умным гейтом по UI/Pixso).
 2. Выверить `description` всех 6 навыков по `SKILL-MECHANICS.md`, чтобы триггеры не пересекались.
-3. Собрать `skills/`, обновить `README.md` (таблица из 6 навыков, команды вызова в Codex CLI / GigaCode CLI / Claude Code, установка через `scripts/install.sh`).
+3. Прогнать `make validate` и обновить `README.md` (таблица из 6 навыков, команды вызова в Codex CLI / GigaCode CLI / Claude Code, установка через `scripts/install.sh`).
 
-**Критерий завершения P2:** все 6 навыков собраны в `skills/`, проходят `make validate` и задокументированы в `README.md`.
+**Критерий завершения P2:** все 6 навыков лежат в `skills/`, проходят `make validate` и задокументированы в `README.md`.
 
 ### Этап P3 — Локальный стенд Evals на `CoffeeRun` (`gigacode` / `codex` / `claude`)
 1. Подготовить патчи-фикстуры в `evals/fixtures/` для `examples/CoffeeRun` (`pricing-threshold`, `reservation-seam`, `weather-http`, `checkout-ui-copy` + `coffeerun-ui-spec.md`).

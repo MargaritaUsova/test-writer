@@ -1,9 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: build-skills validate sandbox codex gigacode claude
-
-build-skills:
-	@$(PYTHON) scripts/build_skills.py
+.PHONY: validate sandbox codex gigacode claude
 
 validate:
 	@$(PYTHON) scripts/validate_skills.py

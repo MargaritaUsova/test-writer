@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tier 1 static validator for generated skills/."""
+"""Tier 1 static validator for skills/."""
 
 from __future__ import annotations
 
@@ -7,7 +7,8 @@ import re
 import sys
 from pathlib import Path
 
-from build_skills import SKILLS_OUT_DIR, check_skills, collect_expected_files
+ROOT = Path(__file__).resolve().parent.parent
+SKILLS_OUT_DIR = ROOT / "skills"
 
 FRONTMATTER_RE = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
 MD_LINK_RE = re.compile(r"(?<!!)\[[^\]]+\]\(([^)]+)\)")
@@ -82,11 +83,9 @@ def validate_skill_dir(skill_dir: Path, errors: list[str]) -> None:
 def main() -> int:
     errors: list[str] = []
 
-    expected = collect_expected_files()
-    errors.extend(check_skills(expected))
-
     if not SKILLS_OUT_DIR.is_dir():
         errors.append(f"Missing directory: {SKILLS_OUT_DIR}")
+        skill_dirs: list[Path] = []
     else:
         skill_dirs = sorted(p for p in SKILLS_OUT_DIR.iterdir() if p.is_dir())
         if not skill_dirs:
