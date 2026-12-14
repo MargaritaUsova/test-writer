@@ -1,6 +1,6 @@
 ---
 name: check-build-diagnostics
-description: Compares application build, lint, and static-analysis diagnostics against the baseline revision to isolate newly introduced warnings and errors.
+description: Compare compiler, lint, and static-analysis warnings and errors against the baseline revision.
 ---
 
 # Compare build diagnostics against baseline
@@ -14,7 +14,7 @@ Use this skill when you want to verify whether local changes, a PR branch, or th
    - `HEAD` when reviewing local staged/unstaged/untracked edits, or
    - `HEAD`'s first parent (`HEAD~1`) when reviewing the latest commit on a clean working tree.
 2. Compare against the actual selected current state, including staged, unstaged, and relevant untracked inputs.
-3. Build the baseline in an isolated checkout (for example via `git worktree` in a temporary directory). Preserve the developer's checkout, index, and existing build products.
+3. Build the baseline in an isolated temporary checkout (for example via `git worktree` under `/tmp`). Preserve the developer's checkout, index, and existing build products, and remove the temporary worktree and build outputs once reporting is complete.
 
 ## Run builds and analyzers
 
@@ -22,7 +22,7 @@ Use the project's normal application build and configured lint or static-analysi
 
 - For Xcode, use the same workspace or project, app scheme, configuration, SDK, destination, and Xcode version on both revisions.
 - Respect each revision's tracked source, settings, and dependency locks.
-- Use separate fresh build outputs (`DerivedData` for Xcode) so an incremental log is never compared with a full build. A cached baseline report is usable only when its revision, inputs, toolchain, and invocation match.
+- Use two separate fresh temporary build output directories under `/tmp` (`DerivedData` for Xcode) so two full builds are compared cleanly without relying on incremental logs or persistent disk caches. Clean up both temporary build directories after comparing diagnostics.
 - Capture each command's exit status and diagnostics even on failure.
 
 ## Match and filter diagnostics

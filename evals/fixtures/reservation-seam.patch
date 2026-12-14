@@ -1,0 +1,13 @@
+diff --git a/CoffeeRun/Checkout.swift b/CoffeeRun/Checkout.swift
+index 1111111..2222222 100644
+--- a/CoffeeRun/Checkout.swift
++++ b/CoffeeRun/Checkout.swift
+@@ -52,7 +52,7 @@ struct ReservationStore {
+     private let key = "coffeeRun.reservationExpiry"
+ 
+     func start() {
+-        let deadline = Date().addingTimeInterval(5 * 60)
++        let deadline = Date().addingTimeInterval(10 * 60)
+         UserDefaults.standard.set(deadline, forKey: key)
+     }
+ 
