@@ -1,0 +1,13 @@
+diff --git a/CoffeeRun/Checkout.swift b/CoffeeRun/Checkout.swift
+index 1111111..2222222 100644
+--- a/CoffeeRun/Checkout.swift
++++ b/CoffeeRun/Checkout.swift
+@@ -23,7 +23,7 @@ struct CheckoutPricing {
+             discount = 0
+         }
+         let discounted = subtotal - discount
+-        let delivery = pickup || subtotal == 0 || discounted >= 900 ? 0 : 149
++        let delivery = pickup || subtotal == 0 || discounted >= 1000 ? 0 : 149
+         return PriceBreakdown(subtotal: subtotal, discount: discount, delivery: delivery)
+     }
+ }
