@@ -36,7 +36,10 @@ Map each selected outcome to a criterion or section, including inputs, prerequis
 
 If the developer asks only for a comparison, report matches, discrepancies, and unverified outcomes within the same Git scope, with requirement references and code locations. Stop before the test-writing workflow and leave files untouched.
 
-If a Confluence criterion contradicts the changed behavior and the developer requested tests, pause test generation immediately. Conflicts can include different keys, field names, or visibility conditions. Ask a dedicated question using the interaction format below to confirm which behavior is authoritative, or whether the developer needs to confirm the contract with the backend team. Wait for the developer to resolve the conflict before choosing an expected result or continuing test generation. Record the decision and its source in the final report.
+If a page criterion CONTRADICTS the diff behavior (e.g., different key/field name, different show condition), stop test
+generation immediately and ask the developer who is right (code vs spec, or confirm with backend) via a dedicated question.
+Do not pin either contract in tests and do not continue the workflow until the developer resolves it. Record the decision
+and its source in the final report.
 
 ## Interaction & code-proposal format
 
