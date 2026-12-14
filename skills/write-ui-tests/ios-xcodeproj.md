@@ -47,6 +47,7 @@ Validate with `plutil -lint path/to/App.xcodeproj/project.pbxproj` after saving.
 - If it is a classic `.xcodeproj` without a generator, use the Ruby `xcodeproj` gem (`bundle exec ruby` when `Gemfile` is present) instead of hand-writing raw `PBXNativeTarget` / `XCBuildConfiguration` blocks:
   - **Unit test target (`com.apple.product-type.bundle.unit-test`):** Configure `PRODUCT_NAME = $(TARGET_NAME)`, `TEST_HOST`, `BUNDLE_LOADER`, app target dependency, and add it to the app scheme's Test action (or active test plan).
   - **UI test target (`com.apple.product-type.bundle.ui-testing`):** Configure `PRODUCT_NAME = $(TARGET_NAME)`, `USES_XCTRUNNER = YES`, `TEST_TARGET_NAME` pointing to the app target, add the app target dependency, and add it to the app scheme's Test action (or active test plan).
+  - When creating or updating a shared `.xcscheme` via `xcodeproj`, preserve or set the app launch target (`scheme.set_launch_target(app_target)`) alongside `add_build_target(app_target)` and `add_test_target(...)` so `Cmd + R` in Xcode continues to launch the app.
   - If `xcodeproj` is unavailable, report the missing target and exact setup step to the developer so they can add and confirm it in Xcode.
 
 ## 4. Verify discovery
