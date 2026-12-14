@@ -27,13 +27,24 @@ Limit the pipeline to the requested module or scenario, if any. Classify affecte
 - **Logic outcomes (Unit):** business rules, models, services, validation, error paths;
 - **User-visible outcomes (UI):** copy, element visibility, screen states, interactive controls, flows.
 
+## Interaction & code-proposal format
+
+- **User prompts:** for every decision point in this pipeline, use the client's native multiple-choice / button tool when available, placing the recommended option first with `(Рекомендуется)` (or `(Recommended)`). If no interactive choice tool is available, number each question and include a recommended answer so replying with a number or «да» accepts it:
+  ```markdown
+  ❓ **Q1 — <Заголовок>:** <вопрос и пронумерованные варианты>
+
+  ➡️ **Рекомендуемый ответ:** <вариант и краткое «почему»>
+  ```
+  Pause and wait for an explicit selection before proceeding.
+- **Proposed code changes:** whenever any stage proposes an edit to application code (such as a test seam), visually separate it from prose with a `> 🔧 **Предлагаемое изменение в коде:** \`<path>\`` callout and a fenced `diff` block (`-` / `+` lines).
+
 ## Step 2: Check `TESTS.md` once
 
 For each affected module, look for a non-blank `TESTS.md` in the module root, then in the repository root.
 
-If neither location provides rules, ask **once** for the affected modules in the user's language (Russian: “Для этих изменений нет правил в TESTS.md. Как подготовить тесты?”) using the native multiple-choice tool when available, or a numbered list in chat, then pause until the user selects:
+If neither location provides rules, ask **once** for the affected modules in the user's language (Russian: “Для этих изменений нет правил в TESTS.md. Как подготовить тесты?”) following **Interaction & code-proposal format** above, then pause until the user selects:
 
-1. **Сначала создать TESTS.md** — run [init-test-guide](../init-test-guide/SKILL.md) for the affected modules (requesting a UI test target as well only when the developer already asked for UI tests or provided a Pixso link), read the resulting guide, and continue this pipeline.
+1. **Сначала создать TESTS.md (Рекомендуется)** — run [init-test-guide](../init-test-guide/SKILL.md) for the affected modules (requesting a UI test target as well only when the developer already asked for UI tests or provided a Pixso link), read the resulting guide, and continue this pipeline.
 2. **Сразу перейти к тестам** — continue using the project's build configuration and nearby tests.
 
 ## Step 3: Build the current application once
@@ -56,8 +67,8 @@ Evaluate user-visible changes only after Step 4 completes:
 
 - **No user-visible UI changes in the diff:** skip this phase silently and record `UI-тесты: не требуются (нет UI-изменений)` in the final PR summary.
 - **UI changed and a Pixso link (or local design spec) is already available** in the request or task context: execute [write-ui-tests](../write-ui-tests/SKILL.md) on the already-selected UI scope (reusing the existing build and applying the unified Seam Policy).
-- **UI changed, but no Pixso link was provided:** ask **once** in the user's language (Russian: “В ветке есть изменения UI. Как поступить с UI-тестами?”) using the native multiple-choice tool when available, or a numbered list in chat, and pause for the answer:
-  1. **Указать ссылку на Pixso и написать UI-тесты** — wait for the link, then execute [write-ui-tests](../write-ui-tests/SKILL.md);
+- **UI changed, but no Pixso link was provided:** ask **once** in the user's language (Russian: “В ветке есть изменения UI. Как поступить с UI-тестами?”) following **Interaction & code-proposal format** above, and pause for the answer:
+  1. **Указать ссылку на Pixso и написать UI-тесты (Рекомендуется)** — wait for the link, then execute [write-ui-tests](../write-ui-tests/SKILL.md);
   2. **Пропустить UI-тесты для этого PR** — continue directly to Step 6 and note that UI tests were skipped by choice.
 
 ## Step 6: Build diagnostics phase (optional)
