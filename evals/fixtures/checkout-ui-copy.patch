@@ -1,0 +1,13 @@
+diff --git a/CoffeeRun/CheckoutView.swift b/CoffeeRun/CheckoutView.swift
+index 1111111..2222222 100644
+--- a/CoffeeRun/CheckoutView.swift
++++ b/CoffeeRun/CheckoutView.swift
+@@ -161,7 +161,7 @@ struct CheckoutView: View {
+                             .font(.caption).monospacedDigit()
+                         Button("Отменить бронь", role: .destructive) { model.cancelReservation() }
+                     } else {
+-                        Button("Забронировать на 5 минут") { model.reserve() }
++                        Button("Забронировать на 10 минут") { model.reserve() }
+                             .disabled(model.cups == 0)
+                     }
+                 }

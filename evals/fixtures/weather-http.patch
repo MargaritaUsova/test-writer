@@ -1,0 +1,18 @@
+diff --git a/CoffeeRun/Checkout.swift b/CoffeeRun/Checkout.swift
+index 1111111..2222222 100644
+--- a/CoffeeRun/Checkout.swift
++++ b/CoffeeRun/Checkout.swift
+@@ -41,8 +41,11 @@ struct WeatherService {
+     func current() async throws -> DeliveryWeather.Current {
+         let url = URL(string: "https://api.open-meteo.com/v1/forecast?latitude=55.75&longitude=37.62&current=temperature_2m,precipitation")!
+         let (data, response) = try await URLSession.shared.data(from: url)
+-        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+-            throw URLError(.badServerResponse)
++        guard let http = response as? HTTPURLResponse else {
++            throw URLError(.badServerResponse)
++        }
++        if !(200..<300).contains(http.statusCode) {
++            throw (http.statusCode == 401 || http.statusCode == 403) ? URLError(.userAuthenticationRequired) : URLError(.badServerResponse)
+         }
+         return try JSONDecoder().decode(DeliveryWeather.self, from: data).current
+     }
