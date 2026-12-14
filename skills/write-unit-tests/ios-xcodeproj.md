@@ -1,14 +1,14 @@
-# Registering test files and targets in iOS / Xcode projects
+# Registering unit test files and targets in iOS / Xcode projects
 
-On iOS, creating a `.swift`, `.m`, or `.h` file on disk is not enough for classic Xcode projects: `xcodebuild` only compiles and runs files registered in the test target's sources phase.
+On iOS, creating a `.swift`, `.m`, or `.h` file on disk is not enough for classic Xcode projects: `xcodebuild` only compiles and runs files registered in the unit test target's sources phase.
 
 ## 1. Prefer existing test files
 
-Adding or updating tests inside a file that is already part of the test target requires no `.xcodeproj` changes.
+Adding or updating tests inside a file that is already part of the unit test target requires no `.xcodeproj` changes.
 
 ## 2. Registering a new test file
 
-When you create a new test file on disk, check how the project manages target membership before running tests:
+When you create a new unit test file on disk, check how the project manages target membership before running tests:
 
 1. **Swift Package (`Package.swift`):** Place the file under `Tests/<TestTarget>/...`. No project file edit is needed.
 2. **Project generator (`project.yml` for XcodeGen, `Project.swift` for Tuist, `BUILD` for Bazel):** Place the file in the target's configured source directory and run the generator (`xcodegen generate` or `tuist generate`). Never hand-edit a generated `project.pbxproj`.
@@ -39,14 +39,11 @@ project.save
 
 Validate with `plutil -lint path/to/App.xcodeproj/project.pbxproj` after saving.
 
-## 3. When no test target exists yet
+## 3. When no unit test target exists yet
 
-Create a **UI test target** only after the developer confirms UI testing (by default, only unit tests are created/initialized).
-
-- If the repository uses `project.yml` (XcodeGen) or `Project.swift` (Tuist), add the smallest standard unit or UI test target there and regenerate the `.xcodeproj`.
+- If the repository uses `project.yml` (XcodeGen) or `Project.swift` (Tuist), add the smallest standard unit test target there and regenerate the `.xcodeproj`.
 - If it is a classic `.xcodeproj` without a generator, do not hand-write raw `PBXNativeTarget` / `XCBuildConfiguration` blocks in `project.pbxproj`. Use the Ruby `xcodeproj` gem (`bundle exec ruby` when `Gemfile` is present):
-  - For a **unit test target** (`com.apple.product-type.bundle.unit-test`), configure `TEST_HOST`, `BUNDLE_LOADER`, app target dependency, and add it to the app scheme's Test action (or active test plan).
-  - For a **UI test target** (`com.apple.product-type.bundle.ui-testing`), configure `USES_XCTRUNNER = YES`, `TEST_TARGET_NAME` pointing to the app target, app dependency, and add it to the app scheme's Test action (or active test plan).
+  - Create a unit test target (`com.apple.product-type.bundle.unit-test`), configure `TEST_HOST`, `BUNDLE_LOADER`, app target dependency, and add it to the app scheme's Test action (or active test plan).
   - If `xcodeproj` is unavailable, report the missing target and exact setup step to the developer so they can add/confirm it in Xcode.
 
 ## 4. Verify discovery
@@ -55,7 +52,7 @@ After registering a new file or target, run `xcodebuild test` (or `build-for-tes
 
 ## 5. Removing the `TestExample` placeholder
 
-`init-test-guide` may leave `TestExample.swift` or `TestExample.m` in a new test target so it compiles. Remove it only after the first real test file in the same target compiles and runs, and only if the placeholder still contains no test cases or other code.
+`init-test-guide` may leave `TestExample.swift` or `TestExample.m` in a new unit test target so it compiles. Remove it only after the first real test file in the same target compiles and runs, and only if the placeholder still contains no test cases or other code.
 
 1. Delete the file from disk.
 2. Unregister it the same way it was registered:
