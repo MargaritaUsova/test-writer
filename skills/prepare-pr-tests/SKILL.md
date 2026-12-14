@@ -1,6 +1,6 @@
 ---
 name: prepare-pr-tests
-description: Run the full sequential pre-PR testing workflow: unit tests, conditional Pixso UI tests, optional build diagnostics, and a unified PR summary.
+description: "Run the full sequential pre-PR testing workflow: unit tests, conditional Pixso UI tests, optional build diagnostics, and a unified PR summary."
 ---
 
 # Prepare tests before a Pull Request
