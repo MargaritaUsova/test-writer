@@ -6,25 +6,29 @@ test-writer — набор навыков для подготовки тесто
 
 | Навык | Что делает |
 | --- | --- |
-| [init-test-guide](skills/init-test-guide/SKILL.md) | Создаёт `TESTS.md` с инструкциями для агента. Указывает, каким фреймворком пользоваться, куда класть тесты, моки и стабы, как их именовать и запускать. Определяет фреймворк по тестам и настройкам выбранного таргета. Если по проекту выбор неясен, спрашивает команду. Создаёт недостающий юнит-тестовый таргет для модуля и проверяет его сборку. Если таргет уже настроен, использует его. Если файл отсутствует или пуст, создаёт его сразу. Для заполненного файла предлагает выбор: обновить с сохранением заметок команды или написать заново. При полной замене заметки из прежнего файла могут быть потеряны. |
-| [write-unit-tests](skills/write-unit-tests/SKILL.md) | Собирает затронутый модуль и добавляет или обновляет юнит-тесты для изменённого поведения. Учитывает `TESTS.md` и существующие проверки. Если правил нет ни в модуле, ни в корне проекта, предлагает создать их через `init-test-guide` или сразу написать тесты. В отчёте перечисляет изменённые тесты, результат сборки и запуска проверок. |
-| [write-ui-tests](skills/write-ui-tests/SKILL.md) | Собирает затронутый модуль и добавляет или обновляет UI-тесты по макету Pixso для пользовательских изменений. Учитывает `TESTS.md` и существующие UI-тесты. Если правил нет ни в модуле, ни в корне проекта, предлагает создать их через `init-test-guide` (с настройкой UI-таргета) или сразу написать UI-тесты. В отчёте перечисляет проверенные сценарии, расхождения с макетом, результат сборки и запуска проверок. |
-| [check-build-diagnostics](skills/check-build-diagnostics/SKILL.md) | Собирает текущую и базовую версии проекта, запускает настроенные анализаторы и сравнивает результаты. В отчёте указывает новые ошибки и предупреждения, а также файл и строку, если они известны. |
+| [init-test-guide](skills/init-test-guide/SKILL.md) | Создаёт или обновляет `TESTS.md` с правилами для агента (фреймворк, структура каталогов, политика тестовых швов, команды запуска) и настраивает недостающий юнит-тестовый таргет (а UI-таргет — по явному запросу). |
+| [audit-tests](skills/audit-tests/SKILL.md) | Read-only аудит ветки без изменения файлов: строит дерево веток diff'а (`[OK]` / `[GAP]` / `[BLOCKED]`), подсвечивает риски и жёсткие зависимости и подсказывает, какие тесты стоит дописать. |
+| [write-unit-tests](skills/write-unit-tests/SKILL.md) | Собирает затронутый модуль, строит дерево веток изменений и добавляет или обновляет юнит-тесты с учётом `TESTS.md` и единой Seam Policy. В конце выдаёт отчёт и плашку `Проверки для PR`. |
+| [write-ui-tests](skills/write-ui-tests/SKILL.md) | Собирает затронутый модуль и добавляет или обновляет UI-тесты по макету Pixso для пользовательских изменений с учётом `TESTS.md` и единой Seam Policy. Отмечает расхождения с макетом и выдаёт плашку `Проверки для PR`. |
+| [check-build-diagnostics](skills/check-build-diagnostics/SKILL.md) | Собирает текущую и базовую версии проекта в изолированных временных каталогах `/tmp`, запускает настроенные анализаторы и сравнивает результаты, выделяя новые ошибки и предупреждения. |
+| [prepare-pr-tests](skills/prepare-pr-tests/SKILL.md) | Запускает единый **последовательный** pre-PR конвейер: один анализ diff'а, проверка `TESTS.md` и сборка → юнит-тесты → UI-тесты (если менялся UI и есть или подтверждена ссылка на Pixso) → опционально `check-build-diagnostics` → сводная плашка `Проверки для PR`. |
 
 ### Как вызвать навык
 
-Введите команду в строке ввода агента и отправьте её. В Codex CLI наберите `$`, чтобы выбрать навык из списка. В GigaCode CLI список открывается командой `/skills`.
+Введите команду в строке ввода агента и отправьте её. В Codex CLI наберите `$`, чтобы выбрать навык из списка. В GigaCode CLI список открывается командой `/skills`. В Claude Code навыки вызываются через `/`.
 
-| Навык | Codex CLI | GigaCode CLI |
-| --- | --- | --- |
-| `init-test-guide` | `$init-test-guide` | `/skills init-test-guide` |
-| `write-unit-tests` | `$write-unit-tests` | `/skills write-unit-tests` |
-| `write-ui-tests` | `$write-ui-tests` | `/skills write-ui-tests` |
-| `check-build-diagnostics` | `$check-build-diagnostics` | `/skills check-build-diagnostics` |
+| Навык | Codex CLI | GigaCode CLI | Claude Code |
+| --- | --- | --- | --- |
+| `init-test-guide` | `$init-test-guide` | `/skills init-test-guide` | `/init-test-guide` |
+| `audit-tests` | `$audit-tests` | `/skills audit-tests` | `/audit-tests` |
+| `write-unit-tests` | `$write-unit-tests` | `/skills write-unit-tests` | `/write-unit-tests` |
+| `write-ui-tests` | `$write-ui-tests` | `/skills write-ui-tests` | `/write-ui-tests` |
+| `check-build-diagnostics` | `$check-build-diagnostics` | `/skills check-build-diagnostics` | `/check-build-diagnostics` |
+| `prepare-pr-tests` | `$prepare-pr-tests` | `/skills prepare-pr-tests` | `/prepare-pr-tests` |
 
 Для обычного запуска достаточно выбрать навык. Для проверки всего PR укажите базовую ветку, например `origin/main`.
 
-**Какие изменения проверяют `write-unit-tests` и `write-ui-tests`**
+**Какие изменения проверяют `audit-tests`, `write-unit-tests`, `write-ui-tests` и `prepare-pr-tests`**
 
 | Что вы указали | Что попадёт в проверку |
 | --- | --- |
@@ -34,7 +38,15 @@ test-writer — набор навыков для подготовки тесто
 
 ## Установка
 
-Скопируйте нужные папки из [skills/](skills/) целиком в каталог навыков вашего агента в проекте.
+Установите все навыки (или один конкретный через `--skill`) в целевой проект скриптом [scripts/install.sh](scripts/install.sh):
+
+```sh
+./scripts/install.sh --host codex /path/to/your-project      # копирует в .agents/skills/
+./scripts/install.sh --host gigacode /path/to/your-project   # копирует в .gigacode/skills/
+./scripts/install.sh --host claude /path/to/your-project     # копирует в .claude/skills/
+```
+
+Либо скопируйте нужные папки из [skills/](skills/) целиком в каталог навыков вашего агента вручную.
 
 ## Песочница Coffee Run
 
@@ -42,7 +54,9 @@ test-writer — набор навыков для подготовки тесто
 
 | Команда | Что делает |
 | --- | --- |
-| `make sandbox` | Открывает песочницу с навыками в `.agents/skills/` |
+| `make sandbox` | Открывает песочницу для Codex CLI с навыками в `.agents/skills/` |
 | `make sandbox gigacode` | Открывает песочницу для GigaCode CLI с навыками в `.gigacode/skills/` |
+| `make sandbox claude` | Открывает песочницу для Claude Code с навыками в `.claude/skills/` |
+| `make validate` | Проверяет frontmatter и внутренние ссылки всех навыков в `skills/` |
 
 Макет Coffee Run в Pixso для проверки `write-ui-tests`: https://pixso.net/app/design/dAqKh1E8lik5dIBGDOZv4w?icon_type=1&page-id=0%3A1
