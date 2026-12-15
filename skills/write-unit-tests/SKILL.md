@@ -98,7 +98,7 @@ If a known outcome still lacks a check, add it, rerun the affected tests, and re
 Run the affected module or target unit tests (not the entire multi-module repository suite on large projects) and compare failures with the initial run. Present the report in the user's language (Russian by default), including:
 - build status and any compile errors,
 - the final ASCII branch tree (`[OK]` / `[GAP→OK]` / `[BLOCKED]`),
-- created and updated test files, updated or removed assertions, approved seams (if any), commands, and results (or the blocker if tests could not run), and
+- created and updated test files, updated or removed assertions, approved seams (if any), commands, and results (explicitly classifying any failing test as **`[APP BUG]`** — citing expected behavior vs. actual app `file:line` — or **`[TEST ISSUE]`** — test/mock/runner issue, or the blocker if tests could not run), and
 - a copy-pasteable PR summary block at the end of the response:
 
 ```markdown

@@ -120,7 +120,10 @@ Run the smallest existing UI test case as a baseline when available. Confirm tha
 Present the report in the user's language (Russian by default), including:
 - build status, changed user-visible behavior, and Pixso design frame,
 - the final ASCII branch tree (`[OK]` / `[GAP→OK]` / `[BLOCKED]`),
-- created and updated test files and cases, updated or removed assertions, approved seams (if any), commands, and observed results (distinguishing passed, failed including UI discrepancies, already covered, skipped, and unrun cases, plus any color or visual-styling changes from Pixso that `XCUITest` cannot verify directly, and any concrete blockers), and
+- created and updated test files and cases, updated or removed assertions, approved seams (if any), commands, and observed results (distinguishing passed, failed, already covered, skipped, and unrun cases, plus any color or visual-styling changes from Pixso that UI automation cannot verify directly, and any concrete blockers),
+- **explicit failure classification** for every failing test so the developer immediately sees whether to fix app code or the test:
+  - **`[APP BUG]` (Расхождение кода с Pixso):** test matches Pixso, app differs — state Pixso expectation, actual app behavior, and the exact app `file:line` (for example, `CheckoutView.swift:196` uses `"Проверить погоду"`, while Pixso specifies `"Проверить"`).
+  - **`[TEST ISSUE]` (Проблема в тесте / окружении):** selector, scroll, timing, or missing fixture/runner — fix test-side issues before finishing, or mark `[TEST ISSUE]` with the blocker if unresolvable.
 - a copy-pasteable PR summary block at the end of the response:
 
 ```markdown

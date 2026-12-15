@@ -80,7 +80,7 @@ Execute [check-build-diagnostics](../check-build-diagnostics/SKILL.md) against t
 Present one consolidated report in the user's language (Russian by default):
 
 1. **Unified ASCII branch tree** combining Logic (Unit) and User-visible (UI) outcomes (`[OK]` / `[GAP→OK]` / `[BLOCKED]`).
-2. **Summary of changes:** created/updated test files, approved test seams (if any), UI discrepancies against Pixso (if any), build diagnostics findings (if requested), commands, and results.
+2. **Summary of changes:** created/updated test files, approved test seams (if any), build diagnostics findings (if requested), commands, and results. For every failing test, explicitly separate **`[APP BUG]`** (code contradicts Pixso/requirements, citing expected vs. actual and exact app `file:line`) from **`[TEST ISSUE]`** (test/fixture/runner blocker).
 3. **Copy-pasteable PR summary block** at the very end of the response:
 
 ```markdown
