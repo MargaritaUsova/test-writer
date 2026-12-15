@@ -54,10 +54,41 @@ Reuse an already-booted simulator/emulator and an existing build when available 
 
 ## 5. Report visual findings
 
-Compare each captured screenshot against its matched Pixso frame using the static-vs-dynamic rules from Step 2:
+Present the report in the user's language (Russian by default), keeping application and test files completely untouched. Compare each captured screenshot against its matched Pixso frame using the static-vs-dynamic rules from Step 2 and classify every checked aspect with these tags:
 
-- **`[VISUAL BUG]`** — mismatch in static UI, colors, gradients, contrast, spacing, alignment, clipping/truncation, or missing/extra elements. State the Pixso expectation, what the screenshot shows, and the exact app `file:line` (for example, `CheckoutView.swift:56` uses a lavender-pink gradient where Pixso specifies solid pastel pink).
-- **`[RUNTIME DATA OK]`** — dynamic values differ from Pixso sample text (e.g., «Москва» vs. «Питер») and render cleanly without clipping.
-- **`[UNVERIFIED]`** — any state blocked by missing auth-bypass, missing simulator/emulator, or inaccessible Pixso frame.
+- **`🔴 [VISUAL BUG]`** — mismatch in static UI, colors, gradients, contrast, typography, spacing, alignment, clipping/truncation, or missing/extra elements. Assign a severity (`Критический` for clipping/overlap/broken layout/unreadable contrast, `Заметный` for wrong color/gradient/icon/copy/spacing, `Мелкий` for subtle radius/border tweaks).
+- **`🟢 [MATCH]`** — static design elements that match Pixso cleanly.
+- **`🔵 [RUNTIME DATA OK]`** — dynamic values differ from Pixso sample text (e.g., «Москва» vs. «Питер») and render cleanly without clipping or overflow.
+- **`⚪ [UNVERIFIED]`** — any state blocked by missing auth-bypass, missing simulator/emulator, or inaccessible Pixso frame.
 
-Keep application and test code completely untouched.
+Structure the final response using this layout so both designers and developers can scan it at a glance:
+
+1. **Verdict & overview header:** overall verdict (`✅ Соответствует макету` / `⚠️ Найдено N расхождений` / `⛔ Проверка не завершена`), checked scope, device/OS/theme/Dynamic Type environment, matched Pixso link/frames, and tag counters (`🔴`, `🟢`, `🔵`, `⚪`).
+2. **Summary table by screen / state:**
+
+```markdown
+| Экран / состояние | Фрейм Pixso | Статус | Краткий итог |
+| --- | --- | --- | --- |
+| `<Screen / State>` | `<Frame name>` | `✅ Совпадает` / `🔴 N расхождений` / `⚪ Не проверено` | `<1-line summary>` |
+```
+
+3. **Visual discrepancies (`🔴 [VISUAL BUG]`):** omit if none; otherwise order from highest to lowest severity in a table (or grouped by screen when multiple screens have bugs) showing exact Pixso values vs. screenshot reality, exact app `file:line`, and a concise fix hint (without editing code):
+
+```markdown
+| Важность | Экран / элемент | Категория | В макете Pixso | На скриншоте | Код | Как исправить |
+| --- | --- | --- | --- | --- | --- | --- |
+| `Критический` / `Заметный` / `Мелкий` | `<Экран · элемент>` | `Цвет` / `Отступы` / `Обрезка` / `Типографика` / `Элемент` | `<токен / hex / px / текст>` | `<фактический рендер>` | `File.swift:56` | `<краткая рекомендация>` |
+```
+
+4. **Confirmed matches & ignored noise:** short bullet list summarizing `🟢 [MATCH]` areas, `🔵 [RUNTIME DATA OK]` dynamic fields (stating sample vs. runtime value and confirming no clipping), confirmation that OS chrome was ignored, and any `⚪ [UNVERIFIED]` blockers with concrete unblock steps.
+5. **Copy-pasteable PR / design-handoff summary block** at the very end:
+
+```markdown
+### Дизайн-ревью (Pixso)
+- **Статус:** `✅ Соответствует макету | ⚠️ Найдено N расхождений (X критичных) | ⛔ Проверка не завершена`
+- **Скоуп:** `<base>...HEAD` · `<экраны и состояния>`
+- **Окружение:** `<устройство, ОС, тема / Dynamic Type>`
+- **Макет Pixso:** `<ссылка / фреймы>`
+- **Сводка:** `🔴 [VISUAL BUG]: N · 🟢 [MATCH]: M · 🔵 [RUNTIME DATA OK]: K · ⚪ [UNVERIFIED]: U`
+- **Ключевые расхождения:** `<краткий список с file:line или «нет»>`
+```
