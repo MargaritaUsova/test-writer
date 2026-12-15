@@ -60,3 +60,17 @@ test-writer — набор навыков для подготовки тесто
 | `make validate` | Проверяет frontmatter и внутренние ссылки всех навыков в `skills/` |
 
 Макет Coffee Run в Pixso для проверки `write-ui-tests`: https://pixso.net/app/design/dAqKh1E8lik5dIBGDOZv4w?icon_type=1&page-id=0%3A1
+
+### Песочница Coffee Run (Android)
+
+Для проверки навыков на Android используйте [Coffee Run (Android)](examples/CoffeeRunAndroid/README.md) (требуются JDK 17, Android SDK 35 и эмулятор для UI-тестов). Создайте временную копию, инициализируйте Git и установите в неё навыки через `scripts/install.sh`:
+
+```sh
+trial_dir=$(mktemp -d)/CoffeeRunAndroid
+cp -R examples/CoffeeRunAndroid/. "$trial_dir/"
+git -C "$trial_dir" init -q -b main && git -C "$trial_dir" add . && git -C "$trial_dir" commit -qm "Start Coffee Run Android"
+./scripts/install.sh --host codex "$trial_dir"   # или --host gigacode / --host claude
+cd "$trial_dir"
+```
+
+Откройте `$trial_dir` в Android Studio (или запустите юнит-/UI-тесты через Gradle: `gradle :app:testDebugUnitTest` и `gradle :app:connectedDebugAndroidTest`) и вызывайте навыки так же, как для iOS.
