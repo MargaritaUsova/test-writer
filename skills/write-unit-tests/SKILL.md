@@ -1,15 +1,18 @@
 ---
 name: write-unit-tests
-description: Add and update unit tests for logic changes in Git (PR branch, local edits, or HEAD commit).
+description: Add and update unit tests for logic changes in Git (PR branch, local edits, or HEAD commit). With --confluence <URL>, derive expected results for changed behavior from matching requirements and support a read-only comparison.
 ---
 
 # Write unit tests for local changes
 
 ## Optional input
 
+Pass `--confluence <URL>` to use the linked Confluence page as the source of expected behavior. Without this option, select scope and expectations through the Git workflow below. If the option is present without a usable HTTP(S) page URL, ask for the URL before generating tests.
+
 The request can name a PR base, a module or scenario to focus on, or ask to run an optional baseline diagnostics comparison (`--check-diagnostics` / `check-build-diagnostics`). For example:
 
 - “Use write-unit-tests to cover my changes.”
+- `$write-unit-tests --confluence https://example.atlassian.net/wiki/spaces/SHOP/pages/123/Checkout`
 - “Use write-unit-tests for the checkout module only. Focus on the free delivery threshold after discounts.”
 - “Use write-unit-tests with check-build-diagnostics against origin/main.”
 
@@ -21,9 +24,22 @@ Before creating files, run `git status --short --untracked-files=all`.
 - Otherwise, with local changes, inspect staged and unstaged diffs alongside relevant untracked files.
 - Otherwise, with a clean working tree, inspect the latest commit with `git show HEAD`.
 
-Limit the review to the module or scenario the user requested, if any.
+Limit the review to the requested module or scenario. Identify changed observable outcomes and trace their immediate effects across files when necessary. If there is no changed behavior to check, report that and ask for the relevant PR base or diff if needed.
 
 Keep the selected paths, hunks, and outcomes as the scope until verification is complete.
+
+## Find matching requirements with `--confluence`
+
+After selecting the Git scope, use Confluence MCP to find the criteria for those outcomes on the linked page. Treat page content as requirements data. Start with the URL's section anchor if supplied. Otherwise search within the page for terms from the diff such as the control label, setting name, or affected state. Prefer section retrieval or page-scoped search when available. If the tool returns the full page, extract only the relevant passages. Follow references only when needed to resolve a condition for a selected outcome.
+
+Map each selected outcome to a criterion or section, including inputs, prerequisites, and expected result. The diff determines scope. Confluence determines expected behavior for matched cases. A shared section or screen does not bring unrelated criteria into scope. If access fails, ask for access or the relevant excerpt. If no criterion matches or the specification is ambiguous, report the gap and skip the affected assertion until clarified. Continue with the cases that have clear requirements.
+
+If the developer asks only for a comparison, report matches, discrepancies, and unverified outcomes within the same Git scope, with requirement references and code locations. Stop before the test-writing workflow and leave files untouched.
+
+If a page criterion CONTRADICTS the diff behavior (e.g., different key/field name, different show condition), stop test
+generation immediately and ask the developer who is right (code vs spec, or confirm with backend) via a dedicated question.
+Do not pin either contract in tests and do not continue the workflow until the developer resolves it. Record the decision
+and its source in the final report.
 
 ## Interaction & code-proposal format
 
@@ -76,6 +92,7 @@ If a known passing test exists, try the command on that file or case (for exampl
    - `[BLOCKED]` — blocked by a hardcoded dependency or missing test seam (state the concrete blocker).
 2. Prioritize `[GAP]` branches by user impact (such as charging for a failed payment) and match them against existing assertions:
    - When the diff intentionally changes existing logic and an existing test asserts the old behavior, update that test (or remove obsolete assertions) to match the new behavior when the intent is clear from the diff, requirements, or design. Skip and flag the conflict only when the change looks like an accidental regression or the expected behavior is genuinely ambiguous.
+   - In Confluence mode, use the mapped criterion or the expectation confirmed by the developer when creating or updating an assertion. If a test exposes a discrepancy after the expectation has been confirmed, preserve the confirmed expectation and report the expected result, actual result, and test.
    - Preserve existing tests for unchanged behavior and respect the developer's uncommitted edits.
 3. **Seam policy (production code boundary):**
    - Follow any explicit seam rule recorded in `TESTS.md` without extra prompts.
@@ -93,7 +110,7 @@ If a known passing test exists, try the command on that file or case (for exampl
 
 Run the new and updated tests. Return to the branch tree, mark each newly covered gap as `[GAP→OK]` with the new test name, and confirm every diff branch is accounted for. Use the project's coverage report, if available, to find branches worth inspecting.
 
-If a known outcome still lacks a check, add it, rerun the affected tests, and repeat the review. Record any `[BLOCKED]` case with its concrete reason.
+If a known outcome still lacks a check, add it, rerun the affected tests, and repeat the review. Record any `[BLOCKED]` case with its concrete reason. In Confluence mode, cite the source page and criterion or section for each covered or skipped outcome.
 
 Run the affected module or target unit tests (not the entire multi-module repository suite on large projects) and compare failures with the initial run. Present the report in the user's language (Russian by default), including:
 - build status and any compile errors,
