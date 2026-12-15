@@ -66,7 +66,7 @@ Skip this phase only if the diff has no logic changes.
 Evaluate user-visible changes only after Step 4 completes:
 
 - **No user-visible UI changes in the diff:** skip this phase silently and record `UI-тесты: не требуются (нет UI-изменений)` in the final PR summary.
-- **UI changed and a Pixso link (or local design spec) is already available** in the request or task context: execute [write-ui-tests](../write-ui-tests/SKILL.md) on the already-selected UI scope (reusing the existing build and applying the unified Seam Policy).
+- **UI changed and a Pixso link (or local design spec) is already available** in the request or task context: execute [write-ui-tests](../write-ui-tests/SKILL.md) on the already-selected UI scope (reusing the existing build and applying the unified Seam Policy). If the diff changes colors, themes, or visual styling not covered by snapshot tests, optionally run [design-review](../design-review/SKILL.md) on the changed screen states when requested.
 - **UI changed, but no Pixso link was provided:** ask **once** in the user's language (Russian: “В ветке есть изменения UI. Как поступить с UI-тестами?”) following **Interaction & code-proposal format** above, and pause for the answer:
   1. **Указать ссылку на Pixso и написать UI-тесты (Рекомендуется)** — wait for the link, then execute [write-ui-tests](../write-ui-tests/SKILL.md);
   2. **Пропустить UI-тесты для этого PR** — continue directly to Step 6 and note that UI tests were skipped by choice.

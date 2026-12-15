@@ -10,6 +10,7 @@ test-writer — набор навыков для подготовки тесто
 | [audit-tests](skills/audit-tests/SKILL.md) | Read-only аудит ветки без изменения файлов: строит дерево веток diff'а (`[OK]` / `[GAP]` / `[BLOCKED]`), подсвечивает риски и жёсткие зависимости и подсказывает, какие тесты стоит дописать. |
 | [write-unit-tests](skills/write-unit-tests/SKILL.md) | Собирает затронутый модуль, строит дерево веток изменений и добавляет или обновляет юнит-тесты с учётом `TESTS.md` и единой Seam Policy. В конце выдаёт отчёт и плашку `Проверки для PR`. |
 | [write-ui-tests](skills/write-ui-tests/SKILL.md) | Собирает затронутый модуль и добавляет или обновляет UI-тесты по макету Pixso для пользовательских изменений с учётом `TESTS.md` и единой Seam Policy. Отмечает расхождения с макетом и выдаёт плашку `Проверки для PR`. |
+| [design-review](skills/design-review/SKILL.md) | Read-only визуальная сверка скриншотов симулятора/эмулятора с макетом Pixso (цвета, градиенты, отступы, обрезка текста), игнорируя динамические данные (например, город) и системный UI ОС. |
 | [check-build-diagnostics](skills/check-build-diagnostics/SKILL.md) | Собирает текущую и базовую версии проекта в изолированных временных каталогах `/tmp`, запускает настроенные анализаторы и сравнивает результаты, выделяя новые ошибки и предупреждения. |
 | [prepare-pr-tests](skills/prepare-pr-tests/SKILL.md) | Запускает единый **последовательный** pre-PR конвейер: один анализ diff'а, проверка `TESTS.md` и сборка → юнит-тесты → UI-тесты (если менялся UI и есть или подтверждена ссылка на Pixso) → опционально `check-build-diagnostics` → сводная плашка `Проверки для PR`. |
 
@@ -23,6 +24,7 @@ test-writer — набор навыков для подготовки тесто
 | `audit-tests` | `$audit-tests` | `/skills audit-tests` | `/audit-tests` |
 | `write-unit-tests` | `$write-unit-tests` | `/skills write-unit-tests` | `/write-unit-tests` |
 | `write-ui-tests` | `$write-ui-tests` | `/skills write-ui-tests` | `/write-ui-tests` |
+| `design-review` | `$design-review` | `/skills design-review` | `/design-review` |
 | `check-build-diagnostics` | `$check-build-diagnostics` | `/skills check-build-diagnostics` | `/check-build-diagnostics` |
 | `prepare-pr-tests` | `$prepare-pr-tests` | `/skills prepare-pr-tests` | `/prepare-pr-tests` |
 
